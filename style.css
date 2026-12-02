@@ -21,6 +21,15 @@ button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:12px 26px
 button:hover{filter:brightness(1.05)}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
 #set{background:#fff;border:2px solid var(--line);box-shadow:0 2px 0 var(--line);padding:8px 10px;min-height:0;border-radius:12px;color:var(--ink-soft)}
 #set:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+@media (max-width:420px){
+.hwrap{padding:8px 10px;gap:8px}
+.ltitle{display:none}
+.lg-box{width:36px;height:36px;border-radius:12px}
+.hud{gap:6px}
+.pill{padding:2px 8px;font-size:.8rem;gap:4px}
+.pill svg,#set svg{width:16px;height:16px}
+#set{padding:6px 8px}
+}
 .sec,.ghost{background:#fff!important;color:var(--ink-soft)!important;border:2px solid var(--line)!important;box-shadow:0 4px 0 var(--line)!important}
 .sec:active,.ghost:active{box-shadow:0 1px 0 var(--line)!important}
 main{max-width:720px;margin:0 auto;padding:14px 14px 150px}
@@ -45,6 +54,16 @@ small{font-size:13.5px}.hint{font-size:18px;margin:2px 0;color:var(--ink-soft);t
 .opts button{background:#fff;border:2px solid var(--blue);color:var(--ink);box-shadow:0 4px 0 var(--blue-d);font-size:34px;font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif;min-height:72px;padding:8px 12px}
 .opts button:active{box-shadow:0 1px 0 var(--blue-d)}
 .opts button.txt{font-family:Nunito,"Scheherazade New",sans-serif;font-size:20px;font-weight:800}
+/* ---------- colourful word cards (book palette) ---------- */
+.wc{border-radius:var(--radius);border:2px solid;padding:4px 14px;display:inline-block;margin:4px 0}
+.wc.c1{background:#fdeef5;border-color:#f2a7c3}
+.wc.c2{background:#e9f7ec;border-color:#8ed0a0}
+.wc.c3{background:#e9f2fd;border-color:#93bdf0}
+.wc.c4{background:#fdf6dd;border-color:#ecd27a}
+.opts button.c1{border-color:#f2a7c3;box-shadow:0 4px 0 #d97ba0;background:#fdeef5}
+.opts button.c2{border-color:#8ed0a0;box-shadow:0 4px 0 #56ab72;background:#e9f7ec}
+.opts button.c3{border-color:#93bdf0;box-shadow:0 4px 0 #5b8fd6;background:#e9f2fd}
+.opts button.c4{border-color:#ecd27a;box-shadow:0 4px 0 #d9b649;background:#fdf6dd}
 .opts button.ok{background:#d9f2e5;border-color:var(--green);box-shadow:0 4px 0 var(--green-d)}
 .opts button.no{background:#fbe3e4;border-color:var(--red);box-shadow:0 4px 0 #c44a4f;opacity:.7}
 .bar{height:14px;background:#eee;border-radius:999px;overflow:hidden;margin-top:10px}
