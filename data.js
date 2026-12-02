@@ -30,14 +30,15 @@ const SOUNDPAIRS=[["ق","ك"],["ز","ذ"],["ث","س"],["ظ","ذ"],["ط","ت"],["
 var lessonsBuild=function(){
  const out=[];const P=n=>String(n).padStart(2,"0");
  ROWS.forEach((g,i)=>out.push({id:"u1-l"+P(i+1),unit:1,title:"Row "+(i+1)+": "+g.join(" "),type:"letters",letters:g}));
- out.push({id:"u1-l07",unit:1,title:"Names review",type:"letters-review",letters:FL});
+ out.push({id:"u1-l07",unit:1,title:"Names review",type:"letters-review",letters:FL.filter((_,i)=>i%2===0)});
  const B=[["ا","ب","ت","ث","ج","ح","خ","د","ذ"],["ر","ز","س","ش","ص","ض","ط","ظ","ع"],["غ","ف","ق","ك","ل","م","ن","ه","و","ي"]];
  let k=0;const U2=(o)=>out.push(Object.assign({id:"u2-l"+P(++k),unit:2},o));
  B.forEach((g,i)=>{const L2=g.flatMap(c=>c==="ا"?["ا","ء"]:[c]);for(let j=0;j<L2.length;j+=5){const part=L2.slice(j,j+5);U2({title:"Book lesson "+(i+1)+" · part "+(j/5+1)+": "+part.join(" "),type:"bookfatha",letters:part})}});
- U2({title:"Book lesson 4 · letters in the word",type:"positions",letters:FL});
- U2({title:"Book lesson 5 · similar letters",type:"similar",letters:FL});
- [8,9,10,11,12].forEach((pg,pi)=>{const ws=DRILLS[pg];const st=pg===12?6:8;for(let j=0;j<ws.length;j+=st)U2({title:"Book p."+pg+" · Lesson "+(pi+6)+" · part "+(j/st+1),type:"drill",pg,words:ws.slice(j,j+st)})});
- U2({title:"Fatha review",type:"fatha-review",letters:FL});
+ for(let j=0;j<FL.length;j+=10)U2({title:"Book lesson 4 · letters in the word · part "+(j/10+1),type:"positions",letters:FL.slice(j,j+10)});
+ U2({title:"Book lesson 5 · similar letters · look-alikes",type:"similar",which:0,letters:FL});
+ U2({title:"Book lesson 5 · similar letters · sound-alikes",type:"similar",which:1,letters:FL});
+ [8,9,10,11,12].forEach((pg,pi)=>{const ws=DRILLS[pg];const st=pg===12?6:8;for(let j=0;j<ws.length;j+=st)U2({title:"Book p."+pg+" · Lesson "+(pi+6)+" · part "+(j/st+1),type:"drill",pg,variant:(pi+j/st)%2,words:ws.slice(j,j+st)})});
+ U2({title:"Fatha review",type:"fatha-review",letters:FL.filter((_,i)=>i%2===0)});
  return out;
 }
 const UNITS2={1:{title:"Unit 1 · The letters (page 2)",emoji:"🔤"},2:{title:"Unit 2 · Fatha (pages 3-11)",emoji:"🌟"}};
@@ -56,7 +57,8 @@ const KPAIRS=["ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","
 UNITS[3]={title:"Unit 3 · Kasra (pages 13-17)",emoji:"💫"};
 const _lb=lessonsBuild;lessonsBuild=function(){const out=_lb();let k=0;const P=n=>String(n).padStart(2,"0");
  KROWS.forEach((g,i)=>out.push({id:"u3-l"+P(++k),unit:3,title:"Book p.13 · letters with kasra · part "+(i+1)+": "+g.join(" "),type:"kasra",letters:g}));
- out.push({id:"u3-l"+P(++k),unit:3,title:"Book p.13 · fatha and kasra together",type:"kasra-pairs",letters:KPAIRS});
- [14,15,16,17].forEach((pg,pi)=>{const ws=DRILLS[pg];const st=pg===17?7:8;for(let j=0;j<ws.length;j+=st)out.push({id:"u3-l"+P(++k),unit:3,title:"Book p."+pg+" · Lesson "+(pi+2)+" · part "+(j/st+1),type:"drill",pg,words:ws.slice(j,j+st)})});
- out.push({id:"u3-l"+P(++k),unit:3,title:"Kasra review",type:"kasra-review",letters:KROWS.flat().concat(KPAIRS)});
+ out.push({id:"u3-l"+P(++k),unit:3,title:"Book p.13 · fatha and kasra together · part 1",type:"kasra-pairs",letters:KPAIRS.slice(0,8)});
+ out.push({id:"u3-l"+P(++k),unit:3,title:"Book p.13 · fatha and kasra together · part 2",type:"kasra-pairs",letters:KPAIRS.slice(8)});
+ [14,15,16,17].forEach((pg,pi)=>{const ws=DRILLS[pg];const st=pg===17?7:8;for(let j=0;j<ws.length;j+=st)out.push({id:"u3-l"+P(++k),unit:3,title:"Book p."+pg+" · Lesson "+(pi+2)+" · part "+(j/st+1),type:"drill",pg,variant:(pi+j/st)%2,words:ws.slice(j,j+st)})});
+ out.push({id:"u3-l"+P(++k),unit:3,title:"Kasra review",type:"kasra-review",letters:KROWS.flat().concat(KPAIRS).filter((_,i)=>i%2===0)});
  return out};
