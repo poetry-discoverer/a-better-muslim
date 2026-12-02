@@ -253,8 +253,8 @@ const _lb7=lessonsBuild;lessonsBuild=function(){const out=_lb7();let k=0;const P
  DR("Book p.58 · review: Quran phrases 2","58b",7);
  DR("Book p.59 · review: Quran phrases","59",7);
  DR("Book p.60 · review: imla'i sentences","60",8);
- DR("Book p.61 · text: The Muslim","61a",3);
- DR("Book p.61 · text: The Sparrow","61b",3);
+ DR("Book p.61 · text: The Muslim","61a",5);
+ DR("Book p.61 · text: The Sparrow","61b",6);
  return out};
 
 // --- Unit 8: Shadda (book unit 5, pages 62-76) ---
@@ -337,8 +337,8 @@ const _lb8=lessonsBuild;lessonsBuild=function(){const out=_lb8();let k=0;const P
  DR("Book p.67 · shadda kasra drill: Quran words","67a",7);
  DR("Book p.67 · shadda kasra: Quran phrases","67b",6);
  DR("Book p.68 · shadda kasra: Quran phrases 2","68",6);
- DR("Book p.69 · reading: The Farmer","69a",2);
- DR("Book p.69 · reading: The Adhan dua","69b",2);
+ DR("Book p.69 · reading: The Farmer","69a",5);
+ DR("Book p.69 · reading: The Adhan dua","69b",5);
  DR("Book p.70 · shadda with damma: how it is made","70a",2);
  DR("Book p.70 · shadda with damma: letters","70b",6);
  DR("Book p.70 · shadda damma: past and present","70c",6);
@@ -346,8 +346,8 @@ const _lb8=lessonsBuild;lessonsBuild=function(){const out=_lb8();let k=0;const P
  DR("Book p.71 · shadda damma drill: Quran words","71",7);
  DR("Book p.72 · shadda damma: Quran phrases","72",6);
  DR("Book p.73 · shadda review: Quran phrases","73",6);
- DR("Book p.74 · reading: The Greatness of Allah","74a",2);
- DR("Book p.74 · reading: The Blessings of Allah","74b",2);
+ DR("Book p.74 · reading: The Greatness of Allah","74a",4);
+ DR("Book p.74 · reading: The Blessings of Allah","74b",5);
  DR("Book p.75 · shadda with tanween","75",5);
  DR("Book p.76 · shadda tanween: Quran phrases","76",6);
  return out};
