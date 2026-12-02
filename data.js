@@ -490,3 +490,48 @@ const _lb10=lessonsBuild;lessonsBuild=function(){const out=_lb10();let k=0;const
  DR("Book p.95 · rasm: alif said as waw","95a",3);
  DR("Book p.95 · rasm: the alif of alif","95b",3);
  return out};
+
+// --- Teacher's guides, one per unit ---
+const GUIDES={
+1:{goal:"Recognize and name all 28 Arabic letters from the book's opening chart (book p.2).",sections:[
+{h:"How to run it",p:"Point to a letter, say its name, and have the student repeat. Cover a few letters per sitting; the lessons already split the chart into small groups. Mix old and new letters every session."},
+{h:"Watch for",p:"Students who memorize the chart in order but cannot name a letter when you point at random. Always quiz out of order. Note the chart has no taa marbuta (ة) — that is the book's choice, not a missing letter."},
+{h:"Before moving on",p:"The student should name any letter you point to within two seconds, in any order."}]},
+2:{goal:"Read any letter with fatha (the short 'a' sound) and spell and read fatha words (book pp.3-12).",sections:[
+{h:"How to run it",p:"First spell the segmented هجاء boxes letter by letter (بَ - تَ - تَ = بَتَتَ), then read the whole-word boxes. The site follows the book's own print: segmented boxes vowel every letter including the last; whole-word boxes leave the final letter bare."},
+{h:"Watch for",p:"Stretching the fatha into a long 'aa'. Keep it short and quick. Also watch students who guess the word from the first letter instead of reading every letter."},
+{h:"Before moving on",p:"The student reads the whole-word drills without spelling aloud first, with a short clean fatha on every letter."}]},
+3:{goal:"Read any letter with kasra (the short 'i' sound) and read kasra words (book pp.13-17).",sections:[
+{h:"How to run it",p:"Same routine as the fatha unit: spell the segmented boxes, then read whole words. Contrast each new kasra word with its fatha twin from unit 2 (بَ / بِ) so the ear hears the difference."},
+{h:"Watch for",p:"The kasra sits UNDER the letter — beginners often look above out of habit from the fatha unit. Also watch for an English 'ee' sound; kasra is a short 'i', never long."},
+{h:"Before moving on",p:"The student reads mixed fatha/kasra words without confusing the two marks."}]},
+4:{goal:"Read any letter with damma (the short 'u' sound), plus the harakat review (book pp.18-23).",sections:[
+{h:"How to run it",p:"Same spelling-then-reading routine. In the review pages the student meets all three vowels together; slow down here and let the site quizzes do the mixing for you."},
+{h:"Watch for",p:"Rounding the lips too much (an English 'oo'). Damma is short. On book p.21 the book prints phrase endings with a clear sukoon (سُبُلْ, رُسُلْ) — read the stop exactly as printed; the site matches the book."},
+{h:"Before moving on",p:"The student reads any three-vowel mix from the review drills with no hesitation about which mark is which."}]},
+5:{goal:"Read the long vowels (madd): alif, ya and waw madd, including the small dagger alif (book pp.24-38).",sections:[
+{h:"How to run it",p:"Teach 'short then long': say بَ then بَا, and have the student hear the doubling of length. The site's short-word/long-word pairs do exactly this. Two beats for every madd, no more at this stage."},
+{h:"Watch for",p:"Students who add an extra 'w' or 'y' sound at the end of a long vowel, or who read the dagger alif (ٰ) as a full written alif. The small marks are printed exactly as the book prints them."},
+{h:"Before moving on",p:"The student keeps a steady two-beat length and can tell an alif madd from a ya madd when listening."}]},
+6:{goal:"Read sakin letters (sukoon): stopping a letter with no vowel (book pp.39-49).",sections:[
+{h:"How to run it",p:"Start from the voweled letter, then 'cut' the vowel: بَ then بْ. Then read the word it ends. Keep the stop clean — a sakin letter is a stop, not a swallowed vowel."},
+{h:"Watch for",p:"Adding a tiny vowel after the sakin letter ('abuh' for أَبْ), and dropping the sakin letter entirely in long words. Both change the word; drill the site's minimal contrasts."},
+{h:"Before moving on",p:"The student reads the sukoon word drills stopping crisply on every sakin letter."}]},
+7:{goal:"Read tanween (double vowels: an, in, un) in words and Quranic phrases (book pp.50-61).",sections:[
+{h:"How to run it",p:"Show that tanween is just the vowel said twice with an 'n' at the end: fatha → fathatan. The phrase drills are Quranic; read each phrase slowly first, then at reading speed."},
+{h:"Watch for",p:"The small alif that comes with fatha tanween (ـًا) — students forget it is written but only the 'an' is said. Also watch the small ya and waw marks printed in some phrases; the site keeps them exactly as the book prints them."},
+{h:"Before moving on",p:"The student reads the tanween phrases smoothly, pronouncing the final 'n' clearly without adding a vowel after it."}]},
+8:{goal:"Read the shadda: a doubled letter said once, strongly, with its vowel or tanween (book pp.62-76).",sections:[
+{h:"How to run it",p:"Teach the shadda as 'the letter twice, joined': بَدَ دَ = بَدَّ. Say the parts, then the joined form — that is exactly how the unit's intro cards work. Finish with the shadda+tanween boxes (قَوْيٌّ قَوِيًّا قَوِيٌّ قَوِيٍّ) and the Quran phrase drill."},
+{h:"Watch for",p:"Rushing the doubled letter so it sounds single — hold it a beat longer and lean on it. Also watch for dropping the vowel ON the shadda; the shadda carries its own haraka."},
+{h:"Before moving on",p:"The student reads the p.76 Quran phrases giving every shadda its strength without breaking the flow."}]},
+9:{goal:"Apply the tajweed rules: the madd types, noon sakinah and tanween rules, meem sakinah rules, qalqala, the ra, and the stop signs (book pp.77-88).",sections:[
+{h:"How to run it",p:"One rule per sitting. Read the rule's note on the card, chant the example phrases together, then let the student read alone. Close with the two review drills (pp.87-88), which mix every rule in real verses."},
+{h:"From the book's own teacher note (p.80)",p:"When pronouncing izhar, keep the ghunna clear without hiding or distorting it. With idgham, the merge is complete at meem, noon, lam and ra, and incomplete at waw and ya."},
+{h:"Watch for",p:"Counting madd beats inconsistently, and skipping the ghunna in idgham with meem or noon (always two beats of humming). Qalqala needs a small bounce, not a full vowel."},
+{h:"Before moving on",p:"The student can read a verse and say WHICH rule each marked spot uses, not just read it by imitation."}]},
+10:{goal:"Read four short surahs fluently and learn how Quranic words are written (rasm): mamduda letters, the alif said as waw, and more (book pp.89-95).",sections:[
+{h:"How to run it",p:"For each surah, read verse by verse, then whole. Then work through the rasm rules: each lesson shows words where a written letter is not said, or said differently than written — the student learns to expect the Quran's spelling, not guess it."},
+{h:"Watch for",p:"Students 'correcting' Quranic spelling to modern spelling — the written form is intentional and must be read as taught (e.g. الصلوٰة, إبراهيم). The site keeps the book's exact rasm, including small alifs."},
+{h:"Before moving on",p:"The student reads each surah start to finish without help, and can point out the mamduda letters in a new line. This completes the book."}]}
+};
