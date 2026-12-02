@@ -55,7 +55,7 @@ function start(id,startAt){const l=LESSONS.find(x=>x.id===id);const cs=cards(l);
  $("#pv").onclick=()=>{if(i>0){i--;r()}else{IN=false;home()}};
  $("#nx").onclick=()=>{if(c.t==="q"&&!app.querySelector(".opts .ok")){bad();$("#fb").textContent="Pick the right answer first.";return}if(c.t==="trace"&&(!c.cov||c.cov()<.5)){bad();$("#tm").textContent="Trace the whole letter first ✍️";return}if(c.t==="learn"){seen++;if(seen%4===0){S.xp+=10;save()}}if(i<cs.length-1){i++;r();window.scrollTo(0,0)}else finish()}}
  function finish(){const tot=cs.filter(c=>c.t==="q").length||1;const st=wr===0?3:wr<=tot*.3?2:1;S.stars[id]=Math.max(S.stars[id]||0,st);S.xp+=20;S.res=null;IN=false;save();hud();good();confetti(30);
-  app.innerHTML=`<div class="card"><h2>${"★".repeat(st)}${"☆".repeat(3-st)}</h2><h3>Lesson complete</h3><p>+20 XP</p><p>Alhamdulillah!</p><button id="hm">Back to map</button></div>${linksBox(l)}`;$("#hm").onclick=home}
+  app.innerHTML=`<div class="card"><h2>${"★".repeat(st)}${"☆".repeat(3-st)}</h2><h3>Lesson complete</h3><p>+20 XP</p><p>Alhamdulillah!</p><button id="hm">Back to map</button></div>`;$("#hm").onclick=home}
  r()}
 $("#set").onclick=()=>{if(!S.mode){mode();return}if(IN&&!confirm("Leave this lesson? You can continue later.")){return}IN=false;app.innerHTML=`<div class="card"><h2>Settings</h2><p><button id="m">Switch to ${S.mode==="kids"?"Adults":"Kids"} mode</button></p><p><button id="fx2">Animations: ${S.fx?"on":"off"}</button></p><p><button class="sec" id="bk">Back</button></p></div>`;$("#m").onclick=()=>{S.mode=S.mode==="kids"?"adults":"kids";save();home()};$("#fx2").onclick=()=>{S.fx=!S.fx;save();$("#set").click()};$("#bk").onclick=home};
 const Q=new URLSearchParams(location.search);if(Q.get("mode")){S.mode=Q.get("mode")}
