@@ -1,4 +1,4 @@
-let S;try{S=JSON.parse(localStorage.getItem("abm")||"{}")}catch(e){S={}}S.mode=S.mode||null;S.xp=S.xp||0;S.stars=S.stars||{};S.streak=S.streak||0;S.last=S.last||"";S.sound=S.sound!==false;S.fx=S.fx!==false;
+let S;try{S=JSON.parse(localStorage.getItem("abm")||"{}")}catch(e){S={}}S.mode=S.mode||null;S.xp=S.xp||0;S.stars=S.stars||{};S.streak=S.streak||0;S.last=S.last||"";S.sound=S.sound!==false;S.fx=S.fx!==false;if(!S.v||S.v<16){S.stars=Object.fromEntries(Object.entries(S.stars).filter(function(e){var m=e[0].match(/^u(\d+)-l(\d+)$/);if(!m)return false;var u=+m[1],n=+m[2];if(u===7)return n<=52;if(u===8)return n<=35;return true}));S.v=16}
 const save=()=>localStorage.setItem("abm",JSON.stringify(S));
 const $=s=>document.querySelector(s),app=$("#app");
 let IN=false;const LESSONS=lessonsBuild();
