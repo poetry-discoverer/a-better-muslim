@@ -99,3 +99,8 @@ a{color:var(--blue)}
 .badge{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
 .badge.locked{opacity:.45}
 @media (prefers-reduced-motion:reduce){.conf{animation:none;display:none}.shake{animation:none}#toast{transition:none}}
+
+.tabs{display:flex;gap:12px;margin:4px 0 14px}
+.tab{flex:1;font-family:inherit;font-size:19px;font-weight:800;padding:13px 8px;border-radius:16px;border:3px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;transition:all .15s}
+.tab.on{border-color:#58cc02;color:#1a1a1a;background:#f1ffdf;box-shadow:0 3px 0 rgba(88,204,2,.25)}
+.tab:active{transform:translateY(2px)}
