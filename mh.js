@@ -62,7 +62,7 @@ const MUNITS={1:{title:"Unit 1 · The 29 letters",emoji:"🔤"},2:{title:"Unit 2
 const MLESSONS=(function(){const out=[];const P=n=>String(n).padStart(2,"0");
 const MG=[["ا","ب","ت","ث","ج","ح"],["خ","د","ذ","ر","ز","س"],["ش","ص","ض","ط","ظ"],["ع","غ","ف","ق","ك","ل"],["م","ن","ه","و","ي","ء"]];
 MG.forEach((g,i)=>out.push({id:"m1-l"+P(i+1),unit:1,title:"Letters "+(i+1)+": "+g.join(" "),type:"letters",letters:g}));
-out.push({id:"m1-l05",unit:1,title:"Letter shapes inside words",type:"positions",letters:["ب","ت","ج","ح","س","ع","ف","ق","م","ي"]});
+out.push({id:"m1-l06",unit:1,title:"Letter shapes inside words",type:"positions",letters:["ب","ت","ج","ح","س","ع","ف","ق","م","ي"]});
 let k2=0;const UM2=function(o){out.push(Object.assign({id:"m2-l"+P(++k2),unit:2},o))};
 const DRM2=function(t,pg,st){const ws=MDRILLS[pg];for(let j=0;j<ws.length;j+=st)UM2({title:t+" · part "+(j/st+1),type:"drill",pg,variant:(j/st)%2,words:ws.slice(j,j+st)})};
 let k3=0;const UM3=function(o){out.push(Object.assign({id:"m3-l"+P(++k3),unit:3},o))};
