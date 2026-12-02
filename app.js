@@ -13,7 +13,7 @@ function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).ma
 let SAME=null;function pick(correct,pool,n=4){const o=shuffle(pool.filter(x=>x!==correct&&(!SAME||SAME(x,correct)))).slice(0,n-1);return shuffle([correct,...o])}
 function mode(){body();app.innerHTML=`<div class="card"><h2>Who is learning?</h2><p>Pick a style. You can change it later in settings.</p><div class="mode"><button id="k">🧒 Kids</button><button id="a">🧑 Adults</button></div></div>`;$("#k").onclick=()=>{S.mode="kids";save();home()};$("#a").onclick=()=>{S.mode="adults";save();home()}}
 function home(){IN=false;day();body();hud();let h=`<div class="card"><h2>Noor al-Bayan</h2><p>Learn to read the Quran, step by step.</p>${S.res&&LESSONS.find(x=>x.id===S.res.id)?`<p><button id="rs">▶ Continue</button></p>`:""}</div>`;
- [1,2,3,4,5,6].forEach(u=>{const ls=LESSONS.filter(l=>l.unit===u);h+=`<div class="unit"><h2>${UNITS[u].title}</h2><div class="path">`;
+ [1,2,3,4,5,6,7].forEach(u=>{const ls=LESSONS.filter(l=>l.unit===u);h+=`<div class="unit"><h2>${UNITS[u].title}</h2><div class="path">`;
  ls.forEach((l,li)=>{const st=S.stars[l.id]||0;const cls=st?"done":"";h+=`<div class="node ${cls}" data-id="${l.id}"><span class="nbadge">${li+1}</span><span class="ntitle">${l.title}<small class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</small></span></div>`});h+="</div></div>"});
  app.innerHTML=h;$("#rs")&&($("#rs").onclick=()=>start(S.res.id,S.res.i));app.querySelectorAll(".node").forEach(n=>n.onclick=()=>start(n.dataset.id))}
 function cards(l){const c=[];let n=0;const id=()=>l.id+"-c"+String(++n).padStart(2,"0");
