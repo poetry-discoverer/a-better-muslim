@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://poetry-discoverer.github.io/a-better-muslim/sitemap.xml
