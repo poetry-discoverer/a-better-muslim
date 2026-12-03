@@ -58,7 +58,7 @@ function shell(title,sub,back){clear();var a=A();
  a.innerHTML='<div class="gm"><div class="gm-top"><button class="sec gm-back" id="gmb">\u2039 Back</button><h2>'+title+'</h2><span class="gm-score" id="gms">0</span></div><p class="gm-sub">'+sub+'</p><div id="gmx"></div></div>';
  document.getElementById("gmb").onclick=back||function(){hub(CUR)};window.scrollTo(0,0);return document.getElementById("gmx")}
 function score(n){var e=document.getElementById("gms");if(e)e.textContent="\u2B50 "+n}
-function finish(s,max,again,id){clear();var x=document.getElementById("gmx");var st=s>=max*0.8?3:s>=max*0.5?2:1,xp=Math.min(30,s*3);try{addXP(xp)}catch(e){}
+function finish(s,max,again,id){clear();var x=document.getElementById("gmx");if(!x)return;var st=s>=max*0.8?3:s>=max*0.5?2:1,xp=Math.min(30,s*3);try{addXP(xp)}catch(e){}
  x.innerHTML='<div class="card gm-end"><h2>'+"\u2605".repeat(st)+"\u2606".repeat(3-st)+'</h2><p class="gm-big">'+s+' / '+max+'</p><p>+'+xp+' XP</p><p><button id="gma">\u25B6 Play again</button></p><p><button class="sec" id="gmm">\uD83C\uDFAE All games</button> <button class="sec" id="gmh">\uD83C\uDFE0 Home</button></p></div>';
  document.getElementById("gma").onclick=again;document.getElementById("gmm").onclick=function(){hub(id)};document.getElementById("gmh").onclick=function(){clear();home()}}
 function opts(wrap,choices,right,cb,cls){wrap.innerHTML="";var done=false;
@@ -103,7 +103,7 @@ function boxes(id){var d=lessonData(id);var total=8;var x=shell("\uD83C\uDF81 Pi
  qs.forEach(function(q,i){var b=document.createElement("button");b.className="gm-box";b.textContent="\uD83C\uDF81";b.setAttribute("aria-label","Box "+(i+1));b.onclick=function(){ask(q,b)};g.appendChild(b)});
  function ask(t,b){var z=document.getElementById("gmqz");b.disabled=true;
   z.innerHTML='<div class="gm-modal"><div class="card"><p class="gm-q">Remember this!</p><div class="gm-show" id="gmshow">'+big(t)+'</div><div class="gm-opts" id="gmo"></div></div></div>';inkc(z.querySelectorAll(".gm-ar"));
-  later(function(){var c=choicesFor(d,t);var sw=document.getElementById("gmshow");if(sw)sw.innerHTML='<span class="gm-ar" style="font-size:3rem">?</span>';z.querySelector(".gm-q").textContent=c.q.replace("is this","did you see").replace("the same","what you saw");
+  later(function(){if(!document.body.contains(z))return;var qq=z.querySelector(".gm-q");if(!qq)return;var c=choicesFor(d,t);var sw=document.getElementById("gmshow");if(sw)sw.innerHTML='<span class="gm-ar" style="font-size:3rem">?</span>';qq.textContent=c.q.replace("is this","did you see").replace("the same","what you saw");
    var o=document.getElementById("gmo");if(isLong(c.ch))o.classList.add("one");
    opts(o,c.ch,c.right,function(r){if(r){pts++;score(pts)}b.textContent=r?"\u2705":"\u274C";b.classList.add(r?"gm-ok":"gm-bad");opened++;later(function(){z.innerHTML="";if(opened>=total)finish(pts,total,function(){boxes(id)},id)},r?700:900)})},RMo()?400:1600)}
  score(0)}
@@ -159,7 +159,7 @@ window.ABMGamesStop=clear;
 
 /* ---------- entry points: lesson rows and the lesson-complete screen ---------- */
 if(typeof start==="function"){var _s=start;window.start=function(id,i){CUR=id;return _s.apply(this,arguments)}}
-function inject(){var a=A();if(!a)return;if(typeof S!=="undefined"&&S.res&&S.res.id)CUR=S.res.id;
+function inject(){var a=A();if(!a)return;if(!a.querySelector(".gm")&&(timers.length||raf))clear();if(typeof S!=="undefined"&&S.res&&S.res.id)CUR=S.res.id;
  a.querySelectorAll(".node[data-id]").forEach(function(n){if(n.querySelector(".gm-n"))return;var b=document.createElement("button");b.className="gm-n";b.setAttribute("aria-label","Games for this lesson");b.textContent="\uD83C\uDFAE";
   b.onclick=function(e){e.stopPropagation();hub(n.dataset.id)};n.appendChild(b)});
  var hm=a.querySelector("#hm");if(hm&&!a.querySelector("#gm-fin")&&CUR&&/Lesson complete/.test(a.textContent)){var p=document.createElement("p");p.id="gm-fin";p.innerHTML='<button class="gm-enter" id="gmf">\uD83C\uDFAE Play games for this lesson</button>';hm.parentNode.insertBefore(p,hm);document.getElementById("gmf").onclick=function(){hub(CUR)}}}
