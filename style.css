@@ -151,3 +151,4 @@ a{color:var(--blue)}
 @font-face{font-family:"Amiri Sk";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/amiri-400-arabic.woff") format("woff")}
 @font-face{font-family:"Amiri Sk";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/amiri-700-arabic.woff") format("woff")}
 .sk{font-family:"Amiri Sk","Scheherazade New","Amiri","Noto Naskh Arabic",serif}
+.word,.big,.wc,.say,.opts button,[lang=ar],.ar,.sk{word-spacing:.35em}
