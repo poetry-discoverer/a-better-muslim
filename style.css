@@ -3,7 +3,7 @@
 @font-face{font-family:"Scheherazade New";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/scheherazade-700-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF}
 @font-face{font-family:"Scheherazade New";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/scheherazade-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20BF,U+2100-214F}
 :root{
- --green:#35a672;--green-d:#298659;--blue:#6a5ad6;--blue-d:#5446b8;--brand:#5b4bc4;--brand-d:#44379c;--brand-soft:#eeebfb;
+ --green:#1f7a52;--green-d:#175e3e;--blue:#6a5ad6;--blue-d:#5446b8;--brand:#5b4bc4;--brand-d:#44379c;--brand-soft:#eeebfb;
  --gold:#ffc800;--gold-d:#e0a800;--red:#e5595f;--ink:#2f2d45;--ink-soft:#666;--bg:#f7f6fc;--card:#fff;--line:#e4e0f2;--radius:22px;
 }
 body.adults{--radius:14px;--bg:#f6f5f2}
@@ -133,3 +133,15 @@ a{color:var(--blue)}
 @media(max-width:340px){.hwrap{padding:8px 4px;gap:4px}.hud{gap:3px}.pill{padding:2px 4px;gap:3px;font-size:12px}.pill svg{width:14px;height:14px}}
 
 .ar,[lang=ar]{font-family:"Scheherazade New","Amiri","Noto Naskh Arabic",serif}.opts button.txt .ar,button.txt[lang=ar]{font-family:"Scheherazade New","Amiri",serif}
+/* gamification: level, daily goal ring, freeze, unit test, gold mastered, next lesson */
+.card.gam{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;text-align:left}
+.gam .ring{width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--green) calc(var(--p)*1%),var(--line) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.gam .ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--card)}
+.gam .ring b,.gam .ring small{position:relative;line-height:1.1}.gam .ring b{font-size:15px}.gam .ring small{font-size:11px;color:var(--ink-soft)}
+.gam h3{margin:0 0 6px}.gam .lbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.gam .lbar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.gam small{display:block;margin-top:4px}.gam .fz{margin:6px 0 0;font-size:14px}
+.gam .gbtns{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.gam .gbtns button{flex:1 1 140px}
+.gam .gbtns button[disabled]{opacity:.5}
+.node.gold{border-color:var(--gold-d);background:#fff8dc}.node.gold .nbadge{background:var(--gold);border-color:var(--gold);color:#fff;box-shadow:0 3px 0 var(--gold-d)}
+.node.current{border-color:var(--gold-d)}.node.current .nbadge{animation:none}
+.node.ut{border-style:dashed}
