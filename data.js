@@ -35,7 +35,7 @@ var lessonsBuild=function(){
  let k=0;const U2=(o)=>out.push(Object.assign({id:"u2-l"+P(++k),unit:2},o));
  B.forEach((g,i)=>{const L2=g.flatMap(c=>c==="ا"?["ا","ء"]:[c]);for(let j=0;j<L2.length;j+=5){const part=L2.slice(j,j+5);U2({title:"Book lesson "+(i+1)+" · part "+(j/5+1)+": "+part.join(" "),type:"bookfatha",letters:part})}});
  const NPOSEX={"ا":["أَمَرَ",null,null],"ب":["بَطَشَ","حَبَسَ","ثَقَبَ"],"ت":["تَجَرَ",null,"ثَبَتَ"],"ث":["ثَبَتَ","دَثَرَ","حَرَثَ"],"ج":["جَلَسَ","تَجَرَ","نَسَجَ"],"ح":["حَبَسَ","طَحَنَ","مَسَحَ"],"خ":["خَشَعَ","أَخَذَ","نَسَخَ"],"د":["دَفَنَ","صَدَعَ","سَجَدَ"],"ذ":["ذَهَبَ","لَذَعَ","نَبَذَ"],"ر":["رَزَقَ","قَرَضَ","نَخَرَ"],"ز":["زَحَفَ","رَزَقَ","غَمَزَ"],"س":["سَجَدَ","مَسَحَ","جَلَسَ"],"ش":["شَرَعَ","خَشَعَ","خَمَشَ"],"ص":["صَدَعَ","بَصَمَ","فَحَصَ"],"ض":["ضَجَعَ","حَضَجَ","قَرَضَ"],"ط":["طَحَنَ","بَطَشَ","غَبَطَ"],"ظ":["ظَهَرَ","نَظَرَ","لَحَظَ"],"ع":["عَبَسَ","سَعَلَ","صَدَعَ"],"غ":["غَسَلَ","ضَغَطَ","مَضَغَ"],"ف":["فَحَصَ","دَفَنَ","زَحَفَ"],"ق":["قَعَدَ","ثَقَبَ","صَدَقَ"],"ك":["كَثَبَ","أَكَلَ","مَلَكَ"],"ل":["لَجَأَ","جَلَسَ","أَكَلَ"],"م":["مَسَحَ","غَمَزَ","بَصَمَ"],"ن":["نَبَذَ","مَنَحَ","طَحَنَ"],"ه":["هَضَمَ","ذَهَبَ","نَدَهَ"],"و":["وَعَظَ",null,null],"ي":["يَنَعَ","دَيَنَ",null],"ء":["أَخَذَ","سَأَلَ","لَجَأَ"]};
-const NPOSHZ={a:"pos-hamza",say:"هَمۡزَة.",html:`<h3>Hamza همزة</h3><p>Hamza rides on other letters: on alif أ, on waw ؤ, on ya without dots ئ, or stands alone ء.</p><div class="posex"><div class="posex-item"><span class="word">أَخَذَ</span><small>at the start</small></div><div class="posex-item"><span class="word">سَأَلَ</span><small>in the middle</small></div><div class="posex-item"><span class="word">لَجَأَ</span><small>at the end</small></div></div>`};
+const NPOSHZ={a:"pos-hamza",say:"هَمۡزَة.",html:`<h3>Hamza هَمۡزَة</h3><p>Hamza rides on other letters: on alif أ, on waw ؤ, on ya without dots ئ, or stands alone ء.</p><div class="posex"><div class="posex-item"><span class="word">أَخَذَ</span><small>at the start</small></div><div class="posex-item"><span class="word">سَأَلَ</span><small>in the middle</small></div><div class="posex-item"><span class="word">لَجَأَ</span><small>at the end</small></div></div>`};
 for(let j=0;j<FL.length;j+=10){const o={title:"Book lesson 4 · letters in the word · part "+(j/10+1),type:"positions",letters:FL.slice(j,j+10),ex:NPOSEX};if(j===20)o.extra=[NPOSHZ];U2(o)}
  U2({title:"Book lesson 5 · similar letters · look-alikes",type:"similar",which:0,letters:FL});
  U2({title:"Book lesson 5 · similar letters · sound-alikes",type:"similar",which:1,letters:FL});
@@ -474,7 +474,7 @@ Object.assign(DRILLNOTE,{
 "92":"Read Surah al-A'la: every و that begins a word keeps its madd.",
 "93a":"Every و inside a word is written but not said (mamduda).",
 "93b":"Every ا after و is written but not said (mamduda).",
-"94a":"Every ا before a light لا is written but not said (mamduda).",
+"94a":"Every ا before a light لَا is written but not said (mamduda).",
 "94b":"Every ه inside a word is written but not said (mamduda).",
 "95a":"Every ا that replaces و is written alif and said waw (maqṣura).",
 "95b":"The 'alif of alif': نَّ here is a joined noon, and وَلَمَّا keeps the la.",
