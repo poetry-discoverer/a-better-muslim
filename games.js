@@ -9,7 +9,7 @@ var ok=function(){try{good()}catch(e){}};var no=function(el){try{bad(el)}catch(e
 var timers=[],raf=0;
 var later=function(f,t){var id=setTimeout(f,t);timers.push(id);return id};
 var clear=function(){timers.forEach(clearTimeout);timers=[];if(raf){cancelAnimationFrame(raf);raf=0}};
-var ARABIC=/[\u0621-\u064A]/;
+var ARABIC=/[\u0621-\u064A\u0671]/;
 var cps=function(s){return Array.from(s)};
 var CUR=null; // lesson id the player last opened
 
