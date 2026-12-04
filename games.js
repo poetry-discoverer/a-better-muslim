@@ -38,11 +38,13 @@ function harvest(l,T,P){
  })}
 function lessonData(id){
  var l=findLesson(id);if(!l)return null;var T={},P={};harvest(l,T,P);
- var all=allLessons(l).filter(function(x){return x.unit===l.unit&&x!==l});
- var k=0;while(Object.keys(T).length<6&&k<all.length){harvest(all[k++],T,P)}
+ var ALL=allLessons(l),i0=ALL.indexOf(l);
+ var before=ALL.filter(function(x,k){return k<i0&&x.unit===l.unit});
+ var k=0;while(Object.keys(T).length<6&&k<before.length){harvest(before[k++],T,P)}
  var targets=Object.keys(T),pool=Object.keys(P);
  if(targets.length>12)targets=sh(targets).slice(0,12);
- if(pool.length<6){var extra=all.length?all:[];extra.forEach(function(x){harvest(x,{},P)});pool=Object.keys(P)}
+ if(pool.length<6){before.forEach(function(x){harvest(x,{},P)});pool=Object.keys(P)}
+ if(targets.length&&targets.every(function(t){return cps(t).length===1})){var tp={};targets.forEach(function(t){tp[t]=1});before.forEach(function(x){var T2={};harvest(x,T2,{});Object.keys(T2).forEach(function(t){if(cps(t).length===1)tp[t]=1})});if(Object.keys(tp).length>=4)pool=Object.keys(tp)}
  return {id:id,title:l.title||id,items:targets,pool:pool}}
 
 /* ---------- look-alike distractors ---------- */
@@ -70,8 +72,11 @@ function choicesFor(d,t){var lb=LABEL(t);
  if(lb){var names=[];d.pool.forEach(function(p){var n=LABEL(p);if(n&&n!==lb&&names.indexOf(n)<0)names.push(n)});
   if(names.length<3&&typeof LETTERS!=="undefined")LETTERS.forEach(function(z){if(z[1]!==lb&&names.indexOf(z[1])<0)names.push(z[1])});
   return {q:"Which letter is this?",right:lb,ch:sh([lb].concat(sh(names).slice(0,3))).map(function(n){return{v:n,h:n}})}}
- var ds=lookalikes(t,d.pool,3);
- return {q:"Which one is the same?",right:t,ch:sh([t].concat(ds)).map(function(x){return{v:x,h:big(x)}})}}
+ var BARE=/[\u064B-\u0652\u0651\u0670\u06E1]/g;
+ var first=cps(String(t).replace(BARE,""))[0];
+ var others=[];d.pool.forEach(function(x){var f=cps(String(x).replace(BARE,""))[0];if(f&&f!==first&&others.indexOf(f)<0)others.push(f)});
+ if(others.length<3&&typeof LETTERS!=="undefined")LETTERS.forEach(function(z){var f=z[0];if(f!==first&&others.indexOf(f)<0)others.push(f)});
+ return {q:"Which letter does it start with?",right:first,ch:sh([first].concat(sh(others).slice(0,3))).map(function(n){return{v:n,h:big(n)}})}}
 function isLong(ch){return ch.some(function(c){return c.h.indexOf("gm-ar")>=0&&cps(c.v).length>4})}
 
 /* ---------- 1. Wheel ---------- */
@@ -82,28 +87,28 @@ function wheel(id){var d=lessonData(id);var N=Math.max(4,Math.min(8,d.items.leng
  function draw(){var seg=360/N,gr=[];for(var i=0;i<N;i++)gr.push(cols[i]+" "+(i*seg)+"deg "+((i+1)*seg)+"deg");
   var s='<div class="gm-wheel" id="gmw" style="background:conic-gradient('+gr.join(",")+')">';
   for(var j=0;j<N;j++){var a=j*seg+seg/2;s+='<span class="gm-wl gm-ar" data-a="'+a+'" style="font-size:'+segFS()+';transform:rotate('+a+'deg) translateY(calc(var(--wr) * -0.34)) rotate(-'+a+'deg)"><b class="gm-wi"></b></span>'}
-  return s+'<i class="gm-hub"></i></div><div class="gm-pin">\u25BC</div>'}
+  return s+'<i class="gm-hub"></i></div><div class="gm-pin">\u25C0</div>'}
  function next(){if(round>=R){finish(pts,R,function(){wheel(id)},id);return}round++;busy=false;
   segItems=sh(d.items).slice(0,N);while(segItems.length<N)segItems.push(d.pool[segItems.length%d.pool.length]);
   x.innerHTML='<div class="gm-wrap">'+draw()+'</div><p class="gm-q" id="gmq">Round '+round+' / '+R+'</p><p><button id="gmspin">\uD83C\uDFA1 SPIN</button></p><div class="gm-opts" id="gmo"></div>';
   var g=document.getElementById("gmw");g.querySelectorAll(".gm-wl").forEach(function(w,i){w.firstChild.textContent=segItems[i]});inkc(g.querySelectorAll(".gm-wl"));
-  document.getElementById("gmspin").onclick=function(){if(busy)return;busy=true;this.disabled=true;var k=Math.floor(Math.random()*N),seg=360/N,target=360-(k*seg+seg/2),cur=rot%360,add=360*(RMo()?1:4)+((target-cur)%360+360)%360;rot+=add;
+  document.getElementById("gmspin").onclick=function(){if(busy)return;busy=true;this.disabled=true;var k=Math.floor(Math.random()*N),seg=360/N,target=(90-(k*seg+seg/2)+720)%360,cur=rot%360,add=360*(RMo()?1:4)+((target-cur)%360+360)%360;rot+=add;
    var tr=RMo()?"none":"transform 3.2s cubic-bezier(.15,.7,.1,1)";g.style.transition=tr;g.style.transform="rotate("+rot+"deg)";
    g.querySelectorAll(".gm-wl").forEach(function(w){var a=+w.dataset.a;w.style.transition=tr;w.style.transform="rotate("+a+"deg) translateY(calc(var(--wr) * -0.34)) rotate("+(-a-rot)+"deg)"});
    later(function(){var t=segItems[k],c=choicesFor(d,t);
-    document.getElementById("gmq").innerHTML=big(t)+'<br>'+c.q;inkc(document.querySelectorAll("#gmq .gm-ar"));
+    document.getElementById("gmq").innerHTML='<span class="gm-land">'+big(t)+'</span><br>'+c.q;inkc(document.querySelectorAll("#gmq .gm-ar"));
     var o=document.getElementById("gmo");if(isLong(c.ch))o.classList.add("one");
     opts(o,c.ch,c.right,function(r){if(r){pts++;score(pts);later(next,900)}else later(function(){document.querySelectorAll(".gm-opt").forEach(function(b){if(b.textContent===c.right||b.querySelector(".gm-ar")&&b.textContent===c.right)b.classList.add("gm-ok")});later(next,1100)},300)})},RMo()?50:3300)}}
  score(0);next()}
 
 /* ---------- 2. Boxes ---------- */
-function boxes(id){var d=lessonData(id);var total=8;var x=shell("\uD83C\uDF81 Pick a Box","Open a box. Look, remember, then pick it.");var pts=0,opened=0;
+function boxes(id){var d=lessonData(id);var total=8;var x=shell("\uD83C\uDF81 Pick a Box","Open a box. Read the word, then answer.");var pts=0,opened=0;
  var qs=[];var base=sh(d.items);for(var i=0;i<total;i++)qs.push(base[i%base.length]);
  x.innerHTML='<p class="gm-q">Open all '+total+' boxes</p><div class="gm-boxes" id="gmbx"></div><div id="gmqz"></div>';var g=document.getElementById("gmbx");
  qs.forEach(function(q,i){var b=document.createElement("button");b.className="gm-box";b.textContent="\uD83C\uDF81";b.setAttribute("aria-label","Box "+(i+1));b.onclick=function(){ask(q,b)};g.appendChild(b)});
  function ask(t,b){var z=document.getElementById("gmqz");b.disabled=true;
-  z.innerHTML='<div class="gm-modal"><div class="card"><p class="gm-q">Remember this!</p><div class="gm-show" id="gmshow">'+big(t)+'</div><div class="gm-opts" id="gmo"></div></div></div>';inkc(z.querySelectorAll(".gm-ar"));
-  later(function(){if(!document.body.contains(z))return;var qq=z.querySelector(".gm-q");if(!qq)return;var c=choicesFor(d,t);var sw=document.getElementById("gmshow");if(sw)sw.innerHTML='<span class="gm-ar" style="font-size:3rem">?</span>';qq.textContent=c.q.replace("is this","did you see").replace("the same","what you saw");
+  z.innerHTML='<div class="gm-modal"><div class="card"><p class="gm-q">Look at this word</p><div class="gm-show" id="gmshow">'+big(t)+'</div><div class="gm-opts" id="gmo"></div></div></div>';inkc(z.querySelectorAll(".gm-ar"));
+  later(function(){if(!document.body.contains(z))return;var qq=z.querySelector(".gm-q");if(!qq)return;var c=choicesFor(d,t);qq.textContent=c.q;
    var o=document.getElementById("gmo");if(isLong(c.ch))o.classList.add("one");
    opts(o,c.ch,c.right,function(r){if(r){pts++;score(pts)}b.textContent=r?"\u2705":"\u274C";b.classList.add(r?"gm-ok":"gm-bad");opened++;later(function(){z.innerHTML="";if(opened>=total)finish(pts,total,function(){boxes(id)},id)},r?700:900)})},RMo()?400:1600)}
  score(0)}
@@ -125,18 +130,18 @@ function match(id){var d=lessonData(id);var n=Math.max(4,Math.min(6,d.items.leng
 
 /* ---------- 4. Balloons ---------- */
 function balloons(id){var d=lessonData(id);var pts=0,lives=3,round=0,R=8,alive=true;var cols=["#e5595f","#6a5ad6","#35a672","#ffc800","#4aa3df","#f08a3c"];
- var x=shell("\uD83C\uDF88 Pop the Balloons","Pop the balloon that matches. Careful with look-alikes.");
+ var x=shell("\uD83C\uDF88 Pop the Balloons","Read the prompt, then pop the right balloon.");
  x.innerHTML='<div class="gm-hud"><span id="gml">\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F</span></div><p class="gm-q" id="gmq"></p><div class="gm-sky" id="gms2"></div>';var sky=document.getElementById("gms2");
  var order=sh(d.items);
  function lifeUI(){var e=document.getElementById("gml");e.textContent=(lives>0?"\u2764\uFE0F".repeat(lives):"\uD83D\uDC94")+(e.dataset.r?"  \u00b7  "+e.dataset.r:"")}
  function next(){if(!alive)return;if(round>=R||lives<=0){alive=false;finish(pts,R,function(){balloons(id)},id);return}
   var t=order[round%order.length];round++;sky.innerHTML="";var c=choicesFor(d,t);
-  var shown=LABEL(t)?sh([t].concat(lookalikes(t,d.pool.filter(function(p){return LABEL(p)}),4))):sh([t].concat(lookalikes(t,d.pool,cps(t).length>5?2:cps(t).length>3?3:4)));
-  var lb=LABEL(t);document.getElementById("gmq").innerHTML=(lb?'Pop the letter <b>'+lb+'</b>':'Pop the one that says '+big(t))+' ';document.getElementById("gml").dataset.r=round+"/"+R;lifeUI();inkc(document.querySelectorAll("#gmq .gm-ar"));
+  var fl=function(w){return cps(String(w).replace(/[\u064B-\u0652\u0651\u0670\u06E1]/g,""))[0]};var wordMode=!LABEL(t);var shown=wordMode?sh([t].concat(sh(d.pool.filter(function(p){return fl(p)!==fl(t)&&!LABEL(p)})).slice(0,3))):LABEL(t)?sh([t].concat(lookalikes(t,d.pool.filter(function(p){return LABEL(p)}),4))):sh([t].concat(lookalikes(t,d.pool,cps(t).length>5?2:cps(t).length>3?3:4)));
+  var lb=LABEL(t);document.getElementById("gmq").innerHTML=(lb?'Pop the letter <b>'+lb+'</b>':'Pop the word that starts with '+big(fl(t)))+' ';document.getElementById("gml").dataset.r=round+"/"+R;lifeUI();inkc(document.querySelectorAll("#gmq .gm-ar"));
   var bl=[],H=sky.clientHeight||380,dur=Math.max(7000,11000-round*350),t0=performance.now(),settled=false;var W=sky.clientWidth||320;var wd=function(s){var n=cps(s).length;return Math.min(Math.floor(W*0.42),Math.max(68,n*17+34))};
   shown.forEach(function(s,i){var b=document.createElement("button");b.className="gm-balloon";b.style.background=cols[i%cols.length];var w=wd(s);b.style.width=w+"px";var span=Math.max(0,W-w-8);b.style.left=(4+(shown.length>1?i*span/(shown.length-1):span/2))+"px";
    var n=cps(s).length;b.innerHTML='<span class="gm-ar" style="font-size:'+(n>5?"1.3rem":n>2?"1.6rem":"2.5rem")+'">'+s+'</span>';b.setAttribute("aria-label","Balloon "+(i+1));
-   b.onclick=function(){if(settled||b.dataset.dead)return;if(s===t){settled=true;pts++;score(pts);ok();b.classList.add("pop");b.dataset.dead=1;later(next,500)}else{b.dataset.dead=1;b.classList.add("pop");lives--;lifeUI();no(sky);if(lives<=0){settled=true;later(next,500)}}};
+   b.onclick=function(){if(settled||b.dataset.dead)return;if(wordMode?fl(s)===fl(t):s===t){settled=true;pts++;score(pts);ok();b.classList.add("pop");b.dataset.dead=1;later(next,500)}else{b.dataset.dead=1;b.classList.add("pop");lives--;lifeUI();no(sky);if(lives<=0){settled=true;later(next,500)}}};
    b.dataset.off=(i*0.12*dur).toFixed(0);sky.appendChild(b);bl.push(b)});
   inkc(sky.querySelectorAll(".gm-balloon .gm-ar"));
   function step(now){if(!alive||settled)return;var e=now-t0;
