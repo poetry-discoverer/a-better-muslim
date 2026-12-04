@@ -72,8 +72,12 @@ function choicesFor(d,t){var lb=LABEL(t);
  if(lb){var names=[];d.pool.forEach(function(p){var n=LABEL(p);if(n&&n!==lb&&names.indexOf(n)<0)names.push(n)});
   if(names.length<3&&typeof LETTERS!=="undefined")LETTERS.forEach(function(z){if(z[1]!==lb&&names.indexOf(z[1])<0)names.push(z[1])});
   return {q:"Which letter is this?",right:lb,ch:sh([lb].concat(sh(names).slice(0,3))).map(function(n){return{v:n,h:n}})}}
- var qs=[];var mq=markQ(d,t);if(mq)qs.push(mq);var lq=longQ(d,t);if(lq)qs.push(lq);if(!qs.length)return {q:"Which one is the same word?",right:String(t),ch:sh([String(t)].concat(lookalikes(t,d.pool,3))).map(function(n){return{v:String(n),h:big(n)}})};return qs[(qn++)%qs.length]}
+ var qs=[];var mq=markQ(d,t);if(mq)qs.push(mq);var lq=longQ(d,t);if(lq)qs.push(lq);if(!qs.length)return null;return qs[(qn++)%qs.length]}
 var qn=0;
+function hasQ(d,t){return !!(LABEL(t)||markQ(d,t)||longQ(d,t))}
+function hasMaddW(w){var cs=cps(String(w));for(var i=0;i<cs.length-1;i++){if((cs[i]==="\u064E"&&cs[i+1]==="\u0627")||(cs[i]==="\u064F"&&cs[i+1]==="\u0648")||(cs[i]==="\u0650"&&cs[i+1]==="\u064A"))return true}return false}
+function balloonOK(d,t){return !!LABEL(t)||(hasMaddW(t)&&d.pool.filter(function(p){return !LABEL(p)&&!hasMaddW(p)}).length>=3)}
+function playable(d,kind){return d.items.filter(function(t){return kind==="balloons"?balloonOK(d,t):hasQ(d,t)})}
 var BAREL=/[\u0640\u064B-\u0652\u0651\u0670\u06E1]/g;
 var ALF=function(c){return /[\u0623\u0625\u0622\u0671]/.test(c)?"\u0627":c};
 function firstQ(d,t){var first=cps(String(t).replace(BAREL,""))[0];
@@ -102,7 +106,7 @@ function longQ(d,t){var cs=cps(String(t)),lg=null;
 function isLong(ch){return ch.some(function(c){return c.h.indexOf("gm-ar")>=0&&cps(c.v).length>4})}
 
 /* ---------- 1. Wheel ---------- */
-function wheel(id){var d=lessonData(id);var N=Math.max(4,Math.min(8,d.items.length));var segItems;
+function wheel(id){var d=lessonData(id);var PLW=playable(d,"wheel");var N=Math.max(4,Math.min(8,PLW.length));var segItems;
  var x=shell("\uD83C\uDFA1 Spin the Wheel","Spin it. Then answer about what it landed on.");var pts=0,round=0,R=6,busy=false,rot=0;
  var cols=["#6a5ad6","#35a672","#ffc800","#e5595f","#4aa3df","#f08a3c","#8a6fe0","#2fb7a3"];
  var segFS=function(){var m=0;segItems.forEach(function(t){m=Math.max(m,cps(t).length)});return m<=2?"2.9rem":m<=4?"2.1rem":m<=6?"1.6rem":"1.25rem"};
@@ -111,7 +115,7 @@ function wheel(id){var d=lessonData(id);var N=Math.max(4,Math.min(8,d.items.leng
   for(var j=0;j<N;j++){var a=j*seg+seg/2;s+='<span class="gm-wl gm-ar" data-a="'+a+'" style="font-size:'+segFS()+';transform:rotate('+a+'deg) translateY(calc(var(--wr) * -0.34)) rotate(-'+a+'deg)"><b class="gm-wi"></b></span>'}
   return s+'<i class="gm-hub"></i></div><div class="gm-pin">\u25C0</div>'}
  function next(){if(round>=R){finish(pts,R,function(){wheel(id)},id);return}round++;busy=false;
-  segItems=sh(d.items).slice(0,N);while(segItems.length<N)segItems.push(d.pool[segItems.length%d.pool.length]);
+  segItems=sh(PLW).slice(0,N);while(segItems.length<N)segItems.push(PLW[segItems.length%PLW.length]);
   x.innerHTML='<div class="gm-wrap">'+draw()+'</div><p class="gm-q" id="gmq">Round '+round+' / '+R+'</p><p><button id="gmspin">\uD83C\uDFA1 SPIN</button></p><div class="gm-opts" id="gmo"></div>';
   var g=document.getElementById("gmw");g.querySelectorAll(".gm-wl").forEach(function(w,i){w.firstChild.textContent=segItems[i]});inkc(g.querySelectorAll(".gm-wl"));
   document.getElementById("gmspin").onclick=function(){if(busy)return;busy=true;this.disabled=true;var k=Math.floor(Math.random()*N),seg=360/N,target=(90-(k*seg+seg/2)+720)%360,cur=rot%360,add=360*(RMo()?1:4)+((target-cur)%360+360)%360;rot+=add;
@@ -125,7 +129,7 @@ function wheel(id){var d=lessonData(id);var N=Math.max(4,Math.min(8,d.items.leng
 
 /* ---------- 2. Boxes ---------- */
 function boxes(id){var d=lessonData(id);var total=8;var x=shell("\uD83C\uDF81 Pick a Box","Open a box. Read the word, then answer.");var pts=0,opened=0;
- var qs=[];var base=sh(d.items);for(var i=0;i<total;i++)qs.push(base[i%base.length]);
+ var qs=[];var base=sh(playable(d,"boxes"));for(var i=0;i<total;i++)qs.push(base[i%base.length]);
  x.innerHTML='<p class="gm-q">Open all '+total+' boxes</p><div class="gm-boxes" id="gmbx"></div><div id="gmqz"></div>';var g=document.getElementById("gmbx");
  qs.forEach(function(q,i){var b=document.createElement("button");b.className="gm-box";b.textContent="\uD83C\uDF81";b.setAttribute("aria-label","Box "+(i+1));b.onclick=function(){ask(q,b)};g.appendChild(b)});
  function ask(t,b){var z=document.getElementById("gmqz");b.disabled=true;
@@ -154,7 +158,7 @@ function match(id){var d=lessonData(id);var n=Math.max(4,Math.min(6,d.items.leng
 function balloons(id){var d=lessonData(id);var pts=0,lives=3,round=0,R=8,alive=true;var cols=["#e5595f","#6a5ad6","#35a672","#ffc800","#4aa3df","#f08a3c"];
  var x=shell("\uD83C\uDF88 Pop the Balloons","Read the prompt, then pop the right balloon.");
  x.innerHTML='<div class="gm-hud"><span id="gml">\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F</span></div><p class="gm-q" id="gmq"></p><div class="gm-sky" id="gms2"></div>';var sky=document.getElementById("gms2");
- var order=sh(d.items);
+ var order=sh(playable(d,"balloons"));
  function lifeUI(){var e=document.getElementById("gml");e.textContent=(lives>0?"\u2764\uFE0F".repeat(lives):"\uD83D\uDC94")+(e.dataset.r?"  \u00b7  "+e.dataset.r:"")}
  function next(){if(!alive)return;if(round>=R||lives<=0){alive=false;finish(pts,R,function(){balloons(id)},id);return}
   var t=order[round%order.length];round++;sky.innerHTML="";
@@ -162,13 +166,10 @@ function balloons(id){var d=lessonData(id);var pts=0,lives=3,round=0,R=8,alive=t
   var BARE2=/[\u0640\u064B-\u0652\u0651\u0670\u06E1]/g;
   var hasMadd=function(w){var cs=cps(String(w));for(var i=0;i<cs.length-1;i++){if((cs[i]==="\u064E"&&cs[i+1]==="\u0627")||(cs[i]==="\u064F"&&cs[i+1]==="\u0648")||(cs[i]==="\u0650"&&cs[i+1]==="\u064A"))return true}return false};
   var letters=function(w){return cps(String(w).replace(BARE2,"")).length};
-  var mode=0;
-  if(wordMode){var want=(round-1)%3;
-   if(want===1&&hasMadd(t)&&d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)}).length>=3)mode=1;
-   }
-  var shown=wordMode?(mode===1?sh([t].concat(sh(d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)})).slice(0,3))):mode===2?sh([t].concat(sh(d.pool.filter(function(p){return !LABEL(p)&&letters(p)!==letters(t)})).slice(0,3))):sh([t].concat(lookalikes(t,d.pool,cps(t).length>5?2:cps(t).length>3?3:4)))):(LABEL(t)?sh([t].concat(lookalikes(t,d.pool.filter(function(p){return LABEL(p)}),4))):sh([t].concat(lookalikes(t,d.pool,cps(t).length>5?2:cps(t).length>3?3:4))));
-  var matchFn=wordMode?function(s){return s===t}:function(s){return s===t};
-  var lb=LABEL(t);document.getElementById("gmq").innerHTML=(lb?'Pop the letter <b>'+lb+'</b>':mode===1?'Pop the word with the long letter':mode===2?'Pop the word with '+letters(t)+' letters':'Pop this word: '+big(t))+' ';document.getElementById("gml").dataset.r=round+"/"+R;lifeUI();inkc(document.querySelectorAll("#gmq .gm-ar"));
+  var mode=wordMode?1:0;
+  var shown=wordMode?sh([t].concat(sh(d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)})).slice(0,3))):sh([t].concat(lookalikes(t,d.pool.filter(function(p){return LABEL(p)}),4)));
+  var matchFn=function(s){return s===t};
+  var lb=LABEL(t);document.getElementById("gmq").innerHTML=(lb?'Pop the letter <b>'+lb+'</b>':'Pop the word with the long letter')+' ';document.getElementById("gml").dataset.r=round+"/"+R;lifeUI();inkc(document.querySelectorAll("#gmq .gm-ar"));
   var bl=[],H=sky.clientHeight||380,dur=Math.max(7000,11000-round*350),t0=performance.now(),settled=false;var W=sky.clientWidth||320;var wd=function(s){var n=cps(s).length;return Math.min(Math.floor(W*0.42),Math.max(68,n*17+34))};
   shown.forEach(function(s,i){var b=document.createElement("button");b.className="gm-balloon";b.style.background=cols[i%cols.length];var w=wd(s);b.style.width=w+"px";var span=Math.max(0,W-w-8);b.style.left=(4+(shown.length>1?i*span/(shown.length-1):span/2))+"px";
    var n=cps(s).length;b.innerHTML='<span class="gm-ar" style="font-size:'+(n>5?"1.3rem":n>2?"1.6rem":"2.5rem")+'">'+s+'</span>';b.setAttribute("aria-label","Balloon "+(i+1));
@@ -190,7 +191,7 @@ function hub(id){clear();CUR=id;var d=lessonData(id);var a=A();
  [["wheel","\uD83C\uDFA1","Spin the Wheel","Spin, then answer"],["boxes","\uD83C\uDF81","Pick a Box","Open, read, answer"],["match","\uD83C\uDCCF","Matching Cards","Find the pairs"],["balloons","\uD83C\uDF88","Pop the Balloons","Pop the right one"]].map(function(g){return '<button class="gm-tile" data-g="'+g[0]+'"><span class="gm-ti">'+g[1]+'</span><b>'+g[2]+'</b><small>'+g[3]+'</small></button>'}).join("")+'</div></div>';
  document.getElementById("gmh").onclick=function(){home()};
  a.querySelectorAll(".gm-tile").forEach(function(b){b.onclick=function(){({wheel:wheel,boxes:boxes,match:match,balloons:balloons})[b.dataset.g](id)}});window.scrollTo(0,0)}
-window.ABMGames={open:hub,test:{lessonData:lessonData,wheel:wheel,boxes:boxes,match:match,balloons:balloons}};
+window.ABMGames={open:hub,test:{playable:playable,lessonData:lessonData,wheel:wheel,boxes:boxes,match:match,balloons:balloons}};
 window.ABMGamesStop=clear;
 
 /* ---------- entry points: lesson rows and the lesson-complete screen ---------- */
