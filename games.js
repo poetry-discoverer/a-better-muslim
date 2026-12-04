@@ -72,7 +72,7 @@ function choicesFor(d,t){var lb=LABEL(t);
  if(lb){var names=[];d.pool.forEach(function(p){var n=LABEL(p);if(n&&n!==lb&&names.indexOf(n)<0)names.push(n)});
   if(names.length<3&&typeof LETTERS!=="undefined")LETTERS.forEach(function(z){if(z[1]!==lb&&names.indexOf(z[1])<0)names.push(z[1])});
   return {q:"Which letter is this?",right:lb,ch:sh([lb].concat(sh(names).slice(0,3))).map(function(n){return{v:n,h:n}})}}
- var qs=[];var mq=markQ(d,t);if(mq)qs.push(mq);var lq=longQ(d,t);if(lq)qs.push(lq);var cq=countQ(d,t);if(cq)qs.push(cq);if(!qs.length)return countQ(d,t)||{q:"Which letter is this?",right:"",ch:[]};return qs[(qn++)%qs.length]}
+ var qs=[];var mq=markQ(d,t);if(mq)qs.push(mq);var lq=longQ(d,t);if(lq)qs.push(lq);if(!qs.length)return {q:"Which one is the same word?",right:String(t),ch:sh([String(t)].concat(lookalikes(t,d.pool,3))).map(function(n){return{v:String(n),h:big(n)}})};return qs[(qn++)%qs.length]}
 var qn=0;
 var BAREL=/[\u0640\u064B-\u0652\u0651\u0670\u06E1]/g;
 var ALF=function(c){return /[\u0623\u0625\u0622\u0671]/.test(c)?"\u0627":c};
@@ -165,7 +165,7 @@ function balloons(id){var d=lessonData(id);var pts=0,lives=3,round=0,R=8,alive=t
   var mode=0;
   if(wordMode){var want=(round-1)%3;
    if(want===1&&hasMadd(t)&&d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)}).length>=3)mode=1;
-   else if(want===2&&d.pool.filter(function(p){return !LABEL(p)&&letters(p)!==letters(t)}).length>=3)mode=2}
+   }
   var shown=wordMode?(mode===1?sh([t].concat(sh(d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)})).slice(0,3))):mode===2?sh([t].concat(sh(d.pool.filter(function(p){return !LABEL(p)&&letters(p)!==letters(t)})).slice(0,3))):sh([t].concat(lookalikes(t,d.pool,cps(t).length>5?2:cps(t).length>3?3:4)))):(LABEL(t)?sh([t].concat(lookalikes(t,d.pool.filter(function(p){return LABEL(p)}),4))):sh([t].concat(lookalikes(t,d.pool,cps(t).length>5?2:cps(t).length>3?3:4))));
   var matchFn=wordMode?function(s){return s===t}:function(s){return s===t};
   var lb=LABEL(t);document.getElementById("gmq").innerHTML=(lb?'Pop the letter <b>'+lb+'</b>':mode===1?'Pop the word with the long letter':mode===2?'Pop the word with '+letters(t)+' letters':'Pop this word: '+big(t))+' ';document.getElementById("gml").dataset.r=round+"/"+R;lifeUI();inkc(document.querySelectorAll("#gmq .gm-ar"));
