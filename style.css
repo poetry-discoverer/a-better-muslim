@@ -155,3 +155,14 @@ a{color:var(--blue)}
 .chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;min-height:48px;padding:8px 14px;border-radius:14px;background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-size:15px;line-height:1.25;white-space:nowrap}
 .chip small{font-size:12px;color:var(--ink-soft);font-weight:700}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 0 var(--green-d)}.chip.on small{color:#fff;opacity:.9}
+/* lesson bar + all-lessons sheet */
+.lessonbar{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.lessonbar button{flex:0 0 auto;font-size:13px;font-weight:800;padding:8px 10px;min-height:40px;white-space:nowrap;font-family:inherit}
+.lessonbar button[disabled]{opacity:.45}
+.lmenu{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:60;display:flex;flex-direction:column;justify-content:flex-end}
+.lmhead{background:#fff;border-radius:16px 16px 0 0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:18px;font-family:inherit}
+.lmlist{background:#fff;max-height:72vh;overflow:auto;padding:0 12px 18px}
+.lmu{font-weight:800;color:var(--ink-soft);font-size:13px;margin:10px 0 4px}
+.lmi{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 4px;font-size:15px;font-weight:700;color:var(--ink);font-family:inherit;cursor:pointer}
+.lmi.on{background:#eaf7ef}
+.lmi small{color:#d9b649;font-weight:800}

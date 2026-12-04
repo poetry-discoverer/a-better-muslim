@@ -83,10 +83,11 @@ function unitTest(u){const TL=S.track==="nb"?LESSONS:MLESSONS;const ls=TL.filter
 function start(id,startAt,pre){const l=pre?null:(LESSONS.find(x=>x.id===id)||(typeof MLESSONS!=="undefined"?MLESSONS.find(x=>x.id===id):null));const cs=pre?pre.cs:cards(l);REP=pre?(pre.kind==="review"||!!((S.ut||{})[pre.key]!=null)):!!S.stars[id];let ft=0,i=startAt||0,ok=0,qs=0,seen=0,wr=0,combo=0;
  function r(){hud();IN=true;if(!pre){S.res={id,i};save()}const c=cs[i];const dots=cs.length>20?"":cs.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
  let h=`<div class="bar"><i style="width:${i/cs.length*100}%"></i></div><div class="dots">${dots}</div><small>Card ${i+1} of ${cs.length}</small>`;
+ {const TLx=S.track==="nb"?LESSONS:MLESSONS,ix=TLx.findIndex(x=>x.id===id);h+=`<div class="lessonbar"><button class="sec" id="lbhome">🏠 Home</button><button class="sec" id="lball">☰ All lessons</button><button class="sec" id="lbprev"${ix<=0?" disabled":""}>‹ Previous lesson</button><button class="sec" id="lbnext"${ix<0||ix>=TLx.length-1?" disabled":""}>Next lesson ›</button></div>`;}
  if(c.t==="learn"){h+=`<div class="card">${c.html}</div>`}
  else if(c.t==="trace"){h+=`<div class="card"><h3>✍️ Trace it</h3><canvas id="cv" width="420" height="420"></canvas><p><button class="sec" id="clr">Clear</button> <button class="sec" id="skp">Skip ⏭</button></p><div id="tm" class="tip"></div></div>`}
  else{h+=`<div class="card">${c.prompt}<p class="hint kidsonly">Tap it 👆</p><div class="opts${c.opts.some(o=>{const t=String(o[0]).replace(/<[^>]*>/g,"");return t.length>10||t.trim().split(/\s+/).length>1})?" long":""}">${c.opts.map((o,k)=>`<button class="${o[2]?"txt":""} c${(k%4)+1}" data-k="${k}">${o[0]}</button>`).join("")}</div><div id="fb" role="status" aria-live="polite"></div></div>`}
- h+=`<nav class="fixed"><button class="sec" id="pv">◀ Back</button><button id="nx">${i===cs.length-1?"Finish":"Next ▶"}</button></nav>`;app.innerHTML=h;fitOpts();
+ h+=`<nav class="fixed"><button class="sec" id="pv">◀ Back</button><button id="nx">${i===cs.length-1?"Finish":"Next ▶"}</button></nav>`;app.innerHTML=h;fitOpts();{const TLx=S.track==="nb"?LESSONS:MLESSONS,ix=TLx.findIndex(x=>x.id===id);$("#lbhome").onclick=()=>{IN=false;home()};$("#lball").onclick=()=>allLessons(id);const pb=$("#lbprev"),nb2=$("#lbnext");if(pb&&!pb.disabled)pb.onclick=()=>start(TLx[ix-1].id,0);if(nb2&&!nb2.disabled)nb2.onclick=()=>start(TLx[ix+1].id,0);}
  if(c.t==="trace"){const cv=$("#cv"),x=cv.getContext("2d");x.font='300px "Scheherazade New",Amiri,"Noto Naskh Arabic",serif';x.textAlign="center";x.textBaseline="middle";x.fillStyle="#d9d9d9";x.fillText(c.glyph,210,225);const mk=document.createElement("canvas");mk.width=mk.height=420;const mx=mk.getContext("2d");mx.font=x.font;mx.textAlign="center";mx.textBaseline="middle";mx.fillText(c.glyph,210,225);const sk=document.createElement("canvas");sk.width=sk.height=420;const sx=sk.getContext("2d");sx.lineWidth=26;sx.lineCap="round";sx.lineJoin="round";c.cov=()=>{const m=mx.getImageData(0,0,420,420).data,s=sx.getImageData(0,0,420,420).data;let t=0,h=0;for(let k=3;k<m.length;k+=4)if(m[k]>100){t++;if(s[k]>100)h++}return t?h/t:0};x.lineWidth=18;x.lineCap="round";x.strokeStyle="#14866d";let dr=false;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*420/r.width,(e.clientY-r.top)*420/r.height]};cv.onpointerdown=e=>{dr=true;const p=pt(e);x.beginPath();x.moveTo(...p);sx.beginPath();sx.moveTo(...p);cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dr){const p=pt(e);x.lineTo(...p);x.stroke();sx.lineTo(...p);sx.stroke();c.n=(c.n||0)+1}};cv.onpointerup=()=>dr=false;$("#skp").onclick=()=>{c.cov=()=>1;$("#nx").click()};$("#clr").onclick=()=>{c.n=0;x.clearRect(0,0,420,420);x.fillText(c.glyph,210,225);sx.clearRect(0,0,420,420)};}
  else{let done=false,t0=false;const mk=(c.lid||id)+"|"+c.a;app.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(done)return;const v=c.opts[b.dataset.k][1];if(v===c.ans){done=true;b.classList.add("ok");good();ok++;qs++;if(!t0){ft++;if(S.miss&&S.miss[mk]){delete S.miss[mk];save()}}combo++;if(combo===10){sfx("combo");award("onfire","On fire: 10 in a row!")}addXP(5);$("#fb").textContent="✅ Correct!"}else{b.classList.add("no");b.disabled=true;wr++;combo=0;if(!t0){t0=true;S.miss=S.miss||{};S.miss[mk]=1;save()}bad(app.querySelector(".card"));$("#fb").textContent="Try again: look carefully."}})}
  $("#pv").onclick=()=>{if(i>0){i--;r()}else{IN=false;home()}};
@@ -111,3 +112,16 @@ $("#hm0").onclick=()=>{if(IN&&!confirm("Leave this lesson? You can continue late
 
 function fitOpts(){var o=document.querySelector("#app .opts");if(!o||o.classList.contains("long"))return;var over=o.scrollWidth>o.clientWidth+1;if(!over){var b=o.querySelectorAll("button");for(var i=0;i<b.length;i++){if(b[i].scrollWidth>b[i].clientWidth+1){over=true;break}}}if(over)o.classList.add("long")}
 addEventListener("resize",function(){clearTimeout(window.__fo);window.__fo=setTimeout(fitOpts,150)});
+
+function allLessons(cur){try{
+ const TL=S.track==="nb"?LESSONS:MLESSONS,TU=S.track==="nb"?UNITS:MUNITS;
+ const units=[...new Set(TL.map(l=>l.unit))].sort((a,b)=>a-b);
+ let h=`<div class="lmenu" id="lmenu"><div class="lmhead"><b>All lessons</b><button class="sec" id="lmx">Close ✕</button></div><div class="lmlist">`;
+ units.forEach(u=>{h+=`<div class="lmu">${TU[u].emoji||""} ${TU[u].title.replace(/^Unit \d+ · /,"")}</div>`;
+  TL.filter(l=>l.unit===u).forEach(l=>{const st=S.stars[l.id]||0;h+=`<button class="lmi${l.id===cur?" on":""}" data-l="${l.id}"><span>${l.title}</span><small>${"★".repeat(st)}${"☆".repeat(3-st)}</small></button>`})});
+ h+="</div></div>";
+ const d=document.createElement("div");d.innerHTML=h;document.body.appendChild(d.firstChild);
+ const m=$("#lmenu");
+ $("#lmx").onclick=()=>m.remove();
+ m.querySelectorAll(".lmi").forEach(b=>b.onclick=()=>{const lid=b.dataset.l;m.remove();start(lid,0)});
+}catch(e){}}
