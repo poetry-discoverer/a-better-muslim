@@ -145,3 +145,5 @@ a{color:var(--blue)}
 .node.gold{border-color:var(--gold-d);background:#fff8dc}.node.gold .nbadge{background:var(--gold);border-color:var(--gold);color:#fff;box-shadow:0 3px 0 var(--gold-d)}
 .node.current{border-color:var(--gold-d)}.node.current .nbadge{animation:none}
 .node.ut{border-style:dashed}
+
+.logo{cursor:pointer;-webkit-tap-highlight-color:transparent}.logo:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:8px}
