@@ -72,9 +72,9 @@ function choicesFor(d,t){var lb=LABEL(t);
  if(lb){var names=[];d.pool.forEach(function(p){var n=LABEL(p);if(n&&n!==lb&&names.indexOf(n)<0)names.push(n)});
   if(names.length<3&&typeof LETTERS!=="undefined")LETTERS.forEach(function(z){if(z[1]!==lb&&names.indexOf(z[1])<0)names.push(z[1])});
   return {q:"Which letter is this?",right:lb,ch:sh([lb].concat(sh(names).slice(0,3))).map(function(n){return{v:n,h:n}})}}
- var qs=[];var mq=markQ(d,t);if(mq)qs.push(mq);var lq=longQ(d,t);if(lq)qs.push(lq);if(!qs.length)return null;return qs[(qn++)%qs.length]}
+ var qs=[];var lq=longQ(d,t);if(lq)qs.push(lq);if(!qs.length)return null;return qs[(qn++)%qs.length]}
 var qn=0;
-function hasQ(d,t){return !!(LABEL(t)||markQ(d,t)||longQ(d,t))}
+function hasQ(d,t){return !!(LABEL(t)||longQ(d,t))}
 function hasMaddW(w){var cs=cps(String(w));for(var i=0;i<cs.length-1;i++){if((cs[i]==="\u064E"&&cs[i+1]==="\u0627")||(cs[i]==="\u064F"&&cs[i+1]==="\u0648")||(cs[i]==="\u0650"&&cs[i+1]==="\u064A"))return true}return false}
 function balloonOK(d,t){return !!LABEL(t)||(hasMaddW(t)&&d.pool.filter(function(p){return !LABEL(p)&&!hasMaddW(p)}).length>=3)}
 function playable(d,kind){return d.items.filter(function(t){return kind==="balloons"?balloonOK(d,t):hasQ(d,t)})}
