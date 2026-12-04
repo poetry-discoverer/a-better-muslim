@@ -1,7 +1,5 @@
 @font-face{font-family:"Scheherazade New";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/scheherazade-400-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF}
-@font-face{font-family:"Scheherazade New";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/scheherazade-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20BF,U+2100-214F}
 @font-face{font-family:"Scheherazade New";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/scheherazade-700-arabic.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF}
-@font-face{font-family:"Scheherazade New";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/scheherazade-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20A0-20BF,U+2100-214F}
 :root{
  --green:#1f7a52;--green-d:#175e3e;--blue:#6a5ad6;--blue-d:#5446b8;--brand:#5b4bc4;--brand-d:#44379c;--brand-soft:#eeebfb;
  --gold:#ffc800;--gold-d:#e0a800;--red:#e5595f;--ink:#2f2d45;--ink-soft:#666;--bg:#f7f6fc;--card:#fff;--line:#e4e0f2;--radius:22px;
