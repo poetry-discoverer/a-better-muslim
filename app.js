@@ -2,6 +2,7 @@ let S;try{S=JSON.parse(localStorage.getItem("abm")||"{}")}catch(e){S={}}if(!S||t
 const save=()=>localStorage.setItem("abm",JSON.stringify(S));
 const $=s=>document.querySelector(s),app=$("#app");
 let IN=false;const LESSONS=lessonsBuild();
+const TRL=t=>t==="nb"?LESSONS:(t==="mh"||typeof FRLESSONS==="undefined")?MLESSONS:FRLESSONS,TRU=t=>t==="nb"?UNITS:(t==="mh"||typeof FRLESSONS==="undefined")?MUNITS:FRUNITS;
 function body(){document.body.className=S.mode||"kids"}
 function hud(){$("#xp").textContent=S.xp+" XP";$("#streak").textContent=S.streak;sndIcon()}
 function day(){const ld=t=>{const z=new Date(t);return z.getFullYear()+"-"+String(z.getMonth()+1).padStart(2,"0")+"-"+String(z.getDate()).padStart(2,"0")};const d=ld(Date.now());if(S.last!==d){const y=ld(Date.now()-864e5);if(S.last===y)S.streak=S.streak+1;else if(S.streak>0&&S.last===ld(Date.now()-2*864e5)&&S.fz!==WK(Date.now())){S.streak=S.streak+1;S.fz=WK(Date.now())}else S.streak=1;S.last=d;save();if(S.streak>=3)award("streak3","3-day streak!");if(S.streak>=7)award("streak7","7-day streak!");if(S.streak>=30)award("streak30","30-day streak!")}}
@@ -26,13 +27,13 @@ function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).ma
 let SAME=null;function pick(correct,pool,n=4){const o=shuffle([...new Set(pool)].filter(x=>x!==correct&&(!SAME||SAME(x,correct)))).slice(0,n-1);return shuffle([correct,...o])}
 function mode(){body();app.innerHTML=`<div class="card"><h2>Who is learning?</h2><p>Pick a style. You can change it later in settings.</p><div class="mode"><button id="k">🧒 Kids</button><button id="a">🧑 Adults</button></div></div>`;$("#k").onclick=()=>{S.mode="kids";save();home()};$("#a").onclick=()=>{S.mode="adults";save();home()}}
 function home(){IN=false;day();body();hud();S.track=S.track||"nb";const nb=S.track==="nb";REP=false;
- const TL=nb?LESSONS:MLESSONS,TU=nb?UNITS:MUNITS;
- let h=`<div class="tabs"><button class="tab${nb?" on":""}" data-t="nb">📖 نور البيان</button><button class="tab${nb?"":" on"}" data-t="mh">🕌 المنهاج</button></div>`;
- h+=nb?`<div class="card"><h2>Noor al-Bayan</h2><p>Learn to read the Quran, step by step.</p>`:`<div class="card"><h2>Al-Minhaj · المنهاج</h2><p>Arabic reading from zero: the letters, the vowels, and fluent reading.</p>`;
- h+=(S.res&&(LESSONS.find(x=>x.id===S.res.id)||MLESSONS.find(x=>x.id===S.res.id))?`<p><button id="rs">▶ Continue</button></p>`:"")+`</div>`;
+ const TL=TRL(S.track),TU=TRU(S.track);
+ let h=`<div class="tabs"><button class="tab${S.track==="nb"?" on":""}" data-t="nb">📖 نور البيان</button><button class="tab${S.track==="mh"?" on":""}" data-t="mh">🕌 المنهاج</button><button class="tab${S.track==="fr"?" on":""}" data-t="fr">📕 فتح الرحمن</button></div>`;
+ h+=nb?`<div class="card"><h2>Noor al-Bayan</h2><p>Learn to read the Quran, step by step.</p>`:S.track==="mh"?`<div class="card"><h2>Al-Minhaj · المنهاج</h2><p>Arabic reading from zero: the letters, the vowels, and fluent reading.</p>`:`<div class="card"><h2>Fath al-Rahman · فتح الرحمن</h2><p>Quran reading with tajweed, step by step.</p>`;
+ h+=(S.res&&(LESSONS.find(x=>x.id===S.res.id)||MLESSONS.find(x=>x.id===S.res.id)||(typeof FRLESSONS!=="undefined"&&FRLESSONS.find(x=>x.id===S.res.id)))?`<p><button id="rs">▶ Continue</button></p>`:"")+`</div>`;
  {const lv=lvl(S.xp),a0=50*lv*(lv-1),a1=50*(lv+1)*lv,pr=Math.round((S.xp-a0)/(a1-a0)*100),dx=(S.dg&&S.dg.d===DK(Date.now()))?S.dg.xp:0,gp=Math.min(100,Math.round(dx/GOAL*100)),nm=Object.keys(S.miss||{}).length;h+=`<div class="card gam"><div class="ring" style="--p:${gp}"><b>${Math.min(dx,GOAL)}/${GOAL}</b><small>today</small></div><div class="gl"><h3>Level ${lv}</h3><div class="lbar"><i style="width:${pr}%"></i></div><small>${S.xp-a0} / ${a1-a0} XP to level ${lv+1}</small><p class="fz">❄️ Streak freeze: ${S.fz===WK(Date.now())?"used this week":"ready"}</p></div><div class="gbtns"><button class="sec" id="pm"${nm?"":" disabled"}>🔁 Mistakes (${nm})</button><button class="sec" id="d5">⚡ Daily 5</button></div></div>`}
  const nextId=(TL.find(l=>!S.stars[l.id])||{}).id;
- const UL=nb?[1,2,3,4,5,6,7,8,9,10]:[1,2,3,4,5,6,7,8,9];S.sec=S.sec||{};const nl=TL.find(l=>l.id===nextId);let su=S.sec[S.track];if(UL.indexOf(su)<0)su=nl?nl.unit:UL[0];
+ const UL=S.track==="mh"?[1,2,3,4,5,6,7,8,9]:[1,2,3,4,5,6,7,8,9,10];S.sec=S.sec||{};const nl=TL.find(l=>l.id===nextId);let su=S.sec[S.track];if(UL.indexOf(su)<0)su=nl?nl.unit:UL[0];
  h+=`<div class="chips" role="tablist">${UL.map(u=>{const a=TL.filter(l=>l.unit===u),d=a.filter(l=>S.stars[l.id]).length;return `<button class="chip${u===su?" on":""}" role="tab" aria-selected="${u===su}" data-sec="${u}"><span>${TU[u].emoji||""} ${TU[u].title.replace(/^Unit \d+ · /,"")}</span><small>${d}/${a.length}</small></button>`}).join("")}</div>`;
  [su].forEach(u=>{const ls=TL.filter(l=>l.unit===u);if(!ls.length)return;h+=`<div class="unit"><h2>${nb?TU[u].title.replace(/^Unit \d+ · /,""):TU[u].emoji+" "+TU[u].title.replace(/^Unit \d+ · /,"")}${nb?` <button class="sec gbtn" data-u="${u}">👩‍🏫 Guide</button>`:""}</h2><div class="path">`;
  ls.forEach((l,li)=>{const st=S.stars[l.id]||0;const cls=(st?"done":"")+(st===3?" gold":"")+(l.id===nextId?" current":"");h+=`<div class="node ${cls}" data-id="${l.id}"><span class="nbadge">${li+1}</span><span class="ntitle">${l.title}<small class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</small></span></div>`});{const uk=S.track+u,all=ls.every(l=>S.stars[l.id]),bs=(S.ut||{})[uk];h+=`<div class="node ut${all?"":" locked"}${bs>=80?" gold":""}" data-ut="${u}"><span class="nbadge">🏁</span><span class="ntitle">Unit test<small class="stars">${bs!=null?"🏆 best "+bs+"%":all?"10 questions, 8 to pass":"Finish every lesson in this unit first"}</small></span></div>`}h+="</div></div>"});
@@ -69,6 +70,47 @@ else if(l.type==="drill"){const pool=DRILLS[l.pg];const wfs=x=>[...x].length>24?
  else if(l.type==="reading"){const AR=/[ء-يًٰ-ۡ]/;const cl=s=>{const a=[...s];let i=0,j=a.length;while(i<j&&!AR.test(a[i]))i++;while(j>i&&!AR.test(a[j-1]))j--;return a.slice(i,j).join("")};const bare=s=>s.replace(/[ً-ٰۡـ]/g,"");const RP=[...new Set((typeof MLESSONS!=="undefined"?MLESSONS:[]).filter(x=>x.type==="reading").flatMap(x=>x.words).flatMap(x=>x.split(" ")).map(cl).filter(x=>[...bare(x)].length>2))];const PRE=["وَ","فَ","بِ","لِ","كَ","إِلَى","عَلَى","مِنۡ","عَنۡ"];const sg=w=>{const b=bare(w);const L=[...b];return{f:L[0],l:L[L.length-1],l2:L.slice(-2).join(""),al:b.startsWith("ال"),pre:PRE.some(p=>b.startsWith(bare(p))),n:L.length}};const sc=(a,b)=>{let s=Math.random();if(a.f===b.f)s+=3;if(a.l===b.l)s+=2;if(a.l2===b.l2)s+=2;if(a.al===b.al)s+=1;if(a.pre===b.pre)s+=1;if(Math.abs(a.n-b.n)<=1)s+=1;return s};l.words.forEach((w,ix)=>{c.push({t:"learn",a:"rd"+ix,say:w,html:`<div class="word wc c${(ix%4)+1}" style="font-size:26px;line-height:2.2;text-align:right">${w}</div>`})});l.words.forEach((w,ix)=>{const toks=w.split(" ").map(t=>({raw:t,c:cl(t)})).filter(x=>[...bare(x.c)].length>2);if(toks.length<2)return;const tk=toks[Math.floor(Math.random()*toks.length)];const m=sg(tk.c);const shown=w.replace(tk.raw,tk.raw.replace(tk.c,"⸻"));const ds=RP.filter(x=>x!==tk.c).map(x=>[sc(m,sg(x)),x]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);c.push({t:"q",a:"rdq"+ix,say:w,prompt:`<p>Which word is missing?</p><div class="word" style="font-size:26px;line-height:2;text-align:right">${shown}</div>`,opts:pick(tk.c,ds).map(o=>[o,o]),ans:tk.c})})}
  else if(l.type==="sukoon-intro"){c.push({t:"learn",a:id(),say:"بۡ... b. The sukoon means: no vowel.",html:`<div class="big">بۡ</div><h3>Sukoon = no vowel</h3><p>The small circle above a letter is a <b>sukoon</b>. The letter stops, with no vowel after it: ب + sukoon = <b>b</b>. It is the opposite of a haraka.</p>`});c.push({t:"learn",a:id(),say:"أَبۡ... ab.",html:`<div class="big">أَبۡ</div><h3>ab</h3><p>Read the voweled letter, then stop on the sakin one.</p>`});c.push({t:"learn",a:id(),say:"تَ تِ تُوۡ ... أَتۡ.",html:`<div class="big" style="font-size:56px">تَ تِ تُوۡ</div><h3>ta · ti · too → at</h3><p>Spell the letter, then read the word it ends.</p>`})}
  else if(l.type==="wasl"){l.items.forEach((it,ix)=>{c.push({t:"learn",a:"ws-"+ix,say:it[2],html:`<p class="tip">Hamzat al-wasl + lam qamariyya: spell <b>أَلۡ</b> …, then read the joined word.</p><div class="big" style="font-size:50px"><span style="color:#c0392b">${it[0]}</span> + <span style="color:#2471a3">${it[1]}</span></div><div class="word wc c${(ix%4)+1}" style="font-size:56px">${it[2]}</div>`})});l.items.forEach((it,ix)=>{c.push({t:"q",a:"wsq-"+ix,say:it[2],prompt:`<p>Which word do the two parts make?</p><div class="big" style="font-size:44px"><span style="color:#c0392b">${it[0]}</span> + <span style="color:#2471a3">${it[1]}</span></div>`,opts:pick(it[2],l.items.map(x=>x[2])).map(o=>[o,o]),ans:it[2]})})}
+
+ else if(l.type==="frwords"){
+  const ws=l.words||[];
+  const dsp=x=>x.u?x.u.replace(/\u0652/g,"\u06E1"):x.w;
+  const wf=x=>{const d=dsp(x);const n=[...d].length;return n>24?28:n>14?40:n>8?54:64};
+  const spl=x=>{
+   const d=dsp(x);if(d.includes(" "))return "";
+   const m=d.replace(/(.[\u064B-\u0652\u0651\u0670\u06E1]*)/gu,"$1|").split("|").filter(s=>s.trim());
+   return m.length>1?`<p class="word" style="font-size:32px">${m.join(" · ")}</p>`:""};
+  if(l.intro)c.push({t:"learn",a:id(),html:l.intro});
+  const all=ws.map(dsp);
+  ws.forEach((x,ix)=>{
+   const d=dsp(x);
+   const ref=x.s?`<p class="tip">${x.s}${x.a?" · آية "+x.a:""}</p>`:(l.note?`<p class="tip">${l.note}</p>`:"");
+   c.push({t:"learn",a:id(),say:d,html:`${ref}<div class="word wc c${(ix%4)+1}" style="font-size:${wf(x)}px">${d}</div>${l.split?spl(x):""}`})});
+  ws.forEach(x=>{
+   const d=dsp(x);
+   c.push({t:"q",a:id(),say:d,prompt:`<p>Which ${d.includes(" ")?"phrase":"word"} did you just read?</p>`,opts:pick(d,all).map(o=>[o,o]),ans:d})})}
+ else if(l.type==="frtan"){
+  const mk=ch=>ch+l.mark;
+  const snd=ch=>FATHA_SOUND[ch].replace(/a( \(heavy\))?$/,l.sound);
+  c.push({t:"learn",a:id(),html:`<div class="big" style="font-size:64px">${mk("ب")}</div><h3>Tanween</h3><p>${l.note}</p>`});
+  l.letters.forEach(ch=>{c.push({t:"learn",a:id(),say:snd(ch),html:`<div class="big" style="font-size:64px">${mk(ch)}</div><h3>${snd(ch)}</h3>`})});
+  l.letters.forEach(ch=>{
+   const s=snd(ch);
+   c.push({t:"q",a:id(),say:s,prompt:`<p>Which one says <b>${s}</b>?</p>`,opts:pick(ch,l.letters).map(o=>[mk(o),o]),ans:ch})})}
+ else if(l.type==="frrows"){
+  const rows=l.rows||[];
+  c.push({t:"learn",a:id(),html:`<div class="big" style="font-size:52px">${rows[0].join(" · ")}</div><h3>${l.head||""}</h3><p>${l.note||""}</p>`});
+  rows.slice(1).forEach((r,ix)=>{
+   c.push({t:"learn",a:id(),html:`<div class="big wc c${(ix%4)+1}" style="font-size:52px">${r.join(" · ")}</div>`})});
+  if(l.quiz==="shadda"||l.quiz==="long"){
+   const q=l.quiz==="shadda"?"Which one doubles the letter?":"Which one is the long vowel form?";
+   rows.forEach(r=>{c.push({t:"q",a:id(),prompt:`<div class="big" style="font-size:56px">${r[0]}</div><p>${q}</p>`,opts:pick(r[1],rows.map(x=>x[1])).map(o=>[o,o]),ans:r[1]})})}
+  else if(l.quiz==="tanween"){
+   const snd=["an","in","un"];
+   rows.forEach((r,ix)=>{
+    const p=ix%3;
+    const s=FATHA_SOUND[l.letters[ix]].replace(/a( \(heavy\))?$/,snd[p]);
+    c.push({t:"q",a:id(),say:s,prompt:`<p>Which one says <b>${s}</b>?</p>`,opts:pick(r[p],rows.map(x=>x[p])).map(o=>[o,o]),ans:r[p]})})}}
+
  return c}
 function quiz(c,l){shuffle(l.letters).forEach(ch=>quizq(c,ch));if(l.letters.length<4)shuffle(l.letters).forEach(ch=>quizq(c,ch))}
 function quizq(c,ch){const x=L[ch];c.push({t:"q",a:"q-"+x[2],say:AR_NAME[ch],prompt:`<p>Which letter is <b>${x[1]}</b>?</p>`,opts:pick(ch,LETTERS.map(y=>y[0])).map(o=>[o,o]),ans:ch})}
@@ -76,18 +118,18 @@ function fq(c,ch,rev){const s=FATHA_SOUND[ch];const all=FL;if(!rev){c.push({t:"q
 function dq(c,ch,rev){const all=FL;if(!rev){SAME=(x,y)=>DSOUND(x)!==DSOUND(y);const o=pick(ch,all);SAME=null;c.push({t:"q",a:"dq-"+L[ch][2],say:DG(ch),prompt:`<p>Which one says <b>${DSOUND(ch)}</b>?</p>`,opts:o.map(x=>[DG(x),x]),ans:ch})}else c.push({t:"q",a:"dqr-"+L[ch][2],say:DG(ch),prompt:`<div class="big" style="font-size:72px">${DG(ch)}</div><p>How do we read it?</p>`,opts:pick(DSOUND(ch),[...new Set(FL.map(DSOUND))]).map(o=>[o,o,true]),ans:DSOUND(ch)})}
 function kq(c,ch,rev){const all=FL;if(!rev){SAME=(x,y)=>KSOUND(x)!==KSOUND(y);const o=pick(ch,all);SAME=null;c.push({t:"q",a:"kq-"+L[ch][2],say:FK(ch),prompt:`<p>Which one says <b>${KSOUND(ch)}</b>?</p>`,opts:o.map(x=>[FK(x),x]),ans:ch})}else c.push({t:"q",a:"kqr-"+L[ch][2],say:FK(ch),prompt:`<div class="big" style="font-size:72px">${FK(ch)}</div><p>How do we read it?</p>`,opts:pick(KSOUND(ch),[...new Set(FL.map(KSOUND))]).map(o=>[o,o,true]),ans:KSOUND(ch)})}
 function qcards(l){return cards(l).filter(c=>c&&c.t==="q").map(c=>Object.assign({},c,{lid:l.id}))}
-function lessonById(id){return LESSONS.find(x=>x.id===id)||(typeof MLESSONS!=="undefined"?MLESSONS.find(x=>x.id===id):null)}
+function lessonById(id){return LESSONS.find(x=>x.id===id)||(typeof MLESSONS!=="undefined"?MLESSONS.find(x=>x.id===id):null)||(typeof FRLESSONS!=="undefined"?FRLESSONS.find(x=>x.id===id):null)}
 function review(kind){let cs=[];if(kind==="mistakes"){const by={};Object.keys(S.miss||{}).forEach(k=>{const p=k.split("|");(by[p[0]]=by[p[0]]||[]).push(p.slice(1).join("|"))});Object.keys(by).forEach(lid=>{const l=lessonById(lid);if(!l)return;const qs=qcards(l);by[lid].forEach(a=>{const c=qs.find(x=>x.a===a);if(c)cs.push(c)})});cs=shuffle(cs).slice(0,15)}else{const done=Object.keys(S.stars).map(lessonById).filter(Boolean);const miss=Object.keys(S.miss||{}).slice(0,3);miss.forEach(k=>{const p=k.split("|");const l=lessonById(p[0]);if(!l)return;const c=qcards(l).find(x=>x.a===p.slice(1).join("|"));if(c)cs.push(c)});shuffle(done).slice(0,10).forEach(l=>{if(cs.length>=5)return;const q=shuffle(qcards(l))[0];if(q&&!cs.some(x=>x.lid===q.lid&&x.a===q.a))cs.push(q)});cs=cs.slice(0,5)}
  if(!cs.length){toast(kind==="mistakes"?"No mistakes to practise":"Finish a lesson first");return}start("review",0,{kind:"review",cs:cs})}
-function unitTest(u){const TL=S.track==="nb"?LESSONS:MLESSONS;const ls=TL.filter(l=>l.unit===u);let pool=[];ls.forEach(l=>{pool=pool.concat(qcards(l))});const cs=shuffle(pool).slice(0,10);if(!cs.length)return;start("test"+u,0,{kind:"test",cs:cs,key:S.track+u})}
-function start(id,startAt,pre){const l=pre?null:(LESSONS.find(x=>x.id===id)||(typeof MLESSONS!=="undefined"?MLESSONS.find(x=>x.id===id):null));const cs=pre?pre.cs:cards(l);REP=pre?(pre.kind==="review"||!!((S.ut||{})[pre.key]!=null)):!!S.stars[id];let ft=0,i=startAt||0,ok=0,qs=0,seen=0,wr=0,combo=0;
+function unitTest(u){const TL=TRL(S.track);const ls=TL.filter(l=>l.unit===u);let pool=[];ls.forEach(l=>{pool=pool.concat(qcards(l))});const cs=shuffle(pool).slice(0,10);if(!cs.length)return;start("test"+u,0,{kind:"test",cs:cs,key:S.track+u})}
+function start(id,startAt,pre){const l=pre?null:(LESSONS.find(x=>x.id===id)||(typeof MLESSONS!=="undefined"?MLESSONS.find(x=>x.id===id):null)||(typeof FRLESSONS!=="undefined"?FRLESSONS.find(x=>x.id===id):null));const cs=pre?pre.cs:cards(l);REP=pre?(pre.kind==="review"||!!((S.ut||{})[pre.key]!=null)):!!S.stars[id];let ft=0,i=startAt||0,ok=0,qs=0,seen=0,wr=0,combo=0;
  function r(){hud();IN=true;if(!pre){S.res={id,i};save()}const c=cs[i];const dots=cs.length>20?"":cs.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
  let h=`<div class="bar"><i style="width:${i/cs.length*100}%"></i></div><div class="dots">${dots}</div><small>Card ${i+1} of ${cs.length}</small>`;
- {const TLx=S.track==="nb"?LESSONS:MLESSONS,ix=TLx.findIndex(x=>x.id===id);h+=`<div class="lessonbar"><button class="sec" id="lbhome">🏠 Home</button><button class="sec" id="lball">☰ All lessons</button><button class="sec" id="lbprev"${ix<=0?" disabled":""}>‹ Previous lesson</button><button class="sec" id="lbnext"${ix<0||ix>=TLx.length-1?" disabled":""}>Next lesson ›</button></div>`;}
+ {const TLx=TRL(S.track),ix=TLx.findIndex(x=>x.id===id);h+=`<div class="lessonbar"><button class="sec" id="lbhome">🏠 Home</button><button class="sec" id="lball">☰ All lessons</button><button class="sec" id="lbprev"${ix<=0?" disabled":""}>‹ Previous lesson</button><button class="sec" id="lbnext"${ix<0||ix>=TLx.length-1?" disabled":""}>Next lesson ›</button></div>`;}
  if(c.t==="learn"){h+=`<div class="card">${c.html}</div>`}
  else if(c.t==="trace"){h+=`<div class="card"><h3>✍️ Trace it</h3><canvas id="cv" width="420" height="420"></canvas><p><button class="sec" id="clr">Clear</button> <button class="sec" id="skp">Skip ⏭</button></p><div id="tm" class="tip"></div></div>`}
  else{h+=`<div class="card">${c.prompt}<p class="hint kidsonly">Tap it 👆</p><div class="opts${c.opts.some(o=>{const t=String(o[0]).replace(/<[^>]*>/g,"");return t.length>10||t.trim().split(/\s+/).length>1})?" long":""}">${c.opts.map((o,k)=>`<button class="${o[2]?"txt":""} c${(k%4)+1}" data-k="${k}">${o[0]}</button>`).join("")}</div><div id="fb" role="status" aria-live="polite"></div></div>`}
- h+=`<nav class="fixed"><button class="sec" id="pv">◀ Back</button><button id="nx">${i===cs.length-1?"Finish":"Next ▶"}</button></nav>`;app.innerHTML=h;fitOpts();{const TLx=S.track==="nb"?LESSONS:MLESSONS,ix=TLx.findIndex(x=>x.id===id);$("#lbhome").onclick=()=>{IN=false;home()};$("#lball").onclick=()=>allLessons(id);const pb=$("#lbprev"),nb2=$("#lbnext");if(pb&&!pb.disabled)pb.onclick=()=>start(TLx[ix-1].id,0);if(nb2&&!nb2.disabled)nb2.onclick=()=>start(TLx[ix+1].id,0);}
+ h+=`<nav class="fixed"><button class="sec" id="pv">◀ Back</button><button id="nx">${i===cs.length-1?"Finish":"Next ▶"}</button></nav>`;app.innerHTML=h;fitOpts();{const TLx=TRL(S.track),ix=TLx.findIndex(x=>x.id===id);$("#lbhome").onclick=()=>{IN=false;home()};$("#lball").onclick=()=>allLessons(id);const pb=$("#lbprev"),nb2=$("#lbnext");if(pb&&!pb.disabled)pb.onclick=()=>start(TLx[ix-1].id,0);if(nb2&&!nb2.disabled)nb2.onclick=()=>start(TLx[ix+1].id,0);}
  if(c.t==="trace"){const cv=$("#cv"),x=cv.getContext("2d");x.font='300px "Scheherazade New",Amiri,"Noto Naskh Arabic",serif';x.textAlign="center";x.textBaseline="middle";x.fillStyle="#d9d9d9";x.fillText(c.glyph,210,225);const mk=document.createElement("canvas");mk.width=mk.height=420;const mx=mk.getContext("2d");mx.font=x.font;mx.textAlign="center";mx.textBaseline="middle";mx.fillText(c.glyph,210,225);const sk=document.createElement("canvas");sk.width=sk.height=420;const sx=sk.getContext("2d");sx.lineWidth=26;sx.lineCap="round";sx.lineJoin="round";c.cov=()=>{const m=mx.getImageData(0,0,420,420).data,s=sx.getImageData(0,0,420,420).data;let t=0,h=0;for(let k=3;k<m.length;k+=4)if(m[k]>100){t++;if(s[k]>100)h++}return t?h/t:0};x.lineWidth=18;x.lineCap="round";x.strokeStyle="#14866d";let dr=false;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*420/r.width,(e.clientY-r.top)*420/r.height]};cv.onpointerdown=e=>{dr=true;const p=pt(e);x.beginPath();x.moveTo(...p);sx.beginPath();sx.moveTo(...p);cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dr){const p=pt(e);x.lineTo(...p);x.stroke();sx.lineTo(...p);sx.stroke();c.n=(c.n||0)+1}};cv.onpointerup=()=>dr=false;$("#skp").onclick=()=>{c.cov=()=>1;$("#nx").click()};$("#clr").onclick=()=>{c.n=0;x.clearRect(0,0,420,420);x.fillText(c.glyph,210,225);sx.clearRect(0,0,420,420)};}
  else{let done=false,t0=false;const mk=(c.lid||id)+"|"+c.a;app.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{if(done)return;const v=c.opts[b.dataset.k][1];if(v===c.ans){done=true;b.classList.add("ok");good();ok++;qs++;if(!t0){ft++;if(S.miss&&S.miss[mk]){delete S.miss[mk];save()}}combo++;if(combo===10){sfx("combo");award("onfire","On fire: 10 in a row!")}addXP(5);$("#fb").textContent="✅ Correct!"}else{b.classList.add("no");b.disabled=true;wr++;combo=0;if(!t0){t0=true;S.miss=S.miss||{};S.miss[mk]=1;save()}bad(app.querySelector(".card"));$("#fb").textContent="Try again: look carefully."}})}
  $("#pv").onclick=()=>{if(i>0){i--;r()}else{IN=false;home()}};
@@ -114,7 +156,7 @@ function fitOpts(){var o=document.querySelector("#app .opts");if(!o||o.classList
 addEventListener("resize",function(){clearTimeout(window.__fo);window.__fo=setTimeout(fitOpts,150)});
 
 function allLessons(cur){try{
- const TL=S.track==="nb"?LESSONS:MLESSONS,TU=S.track==="nb"?UNITS:MUNITS;
+ const TL=TRL(S.track),TU=TRU(S.track);
  const units=[...new Set(TL.map(l=>l.unit))].sort((a,b)=>a-b);
  let h=`<div class="lmenu" id="lmenu"><div class="lmhead"><b>All lessons</b><button class="sec" id="lmx">Close ✕</button></div><div class="lmlist">`;
  units.forEach(u=>{h+=`<div class="lmu">${TU[u].emoji||""} ${TU[u].title.replace(/^Unit \d+ · /,"")}</div>`;

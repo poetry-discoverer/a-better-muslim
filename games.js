@@ -26,8 +26,8 @@ function inkc(ws){ws=Array.prototype.slice.call(ws);if(!ws.length)return;
  if(document.fonts&&document.fonts.load){document.fonts.load('700 40px "Scheherazade New"','\u0627').then(go,go)}else go()}
 
 /* ---------- lesson content ---------- */
-function findLesson(id){var l=LESSONS.find(function(x){return x.id===id});if(!l&&typeof MLESSONS!=="undefined")l=MLESSONS.find(function(x){return x.id===id});return l}
-function allLessons(l){return (typeof MLESSONS!=="undefined"&&MLESSONS.indexOf(l)>=0)?MLESSONS:LESSONS}
+function findLesson(id){var l=LESSONS.find(function(x){return x.id===id});if(!l&&typeof MLESSONS!=="undefined")l=MLESSONS.find(function(x){return x.id===id});if(!l&&typeof FRLESSONS!=="undefined")l=FRLESSONS.find(function(x){return x.id===id});return l}
+function allLessons(l){if(typeof FRLESSONS!=="undefined"&&FRLESSONS.indexOf(l)>=0)return FRLESSONS;return (typeof MLESSONS!=="undefined"&&MLESSONS.indexOf(l)>=0)?MLESSONS:LESSONS}
 function textOf(html){var d=document.createElement("div");d.innerHTML=html;return d}
 function tokens(s){return String(s||"").replace(/\u00a0/g," ").split(/[\s·]+/).filter(function(t){return t&&ARABIC.test(t)&&cps(t).length<=12})}
 function harvest(l,T,P){
