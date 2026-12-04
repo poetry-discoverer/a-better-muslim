@@ -92,6 +92,8 @@ else if(l.type==="drill"){const pool=DRILLS[l.pg];const wfs=x=>[...x].length>24?
   const snd=(ch,m)=>m==="\u064E"?FATHA_SOUND[ch]:m==="\u0650"?KSOUND(ch):m==="\u064F"?DSOUND(ch):FATHA_SOUND[ch].replace(/a( \(heavy\))?$/,m==="\u064B"?"an":m==="\u064D"?"in":"un");
   ws.forEach((x,ix)=>{
    const d=dsp(x),chs=[...d];const sl=[];
+   if(l.split&&ix%2===1){const mm=d.match(/^\u0623\u064E([\u0628-\u064A])\u06E1$/u);if(mm&&FATHA_SOUND[mm[1]]){const cs=FATHA_SOUND[mm[1]].replace(/ ?\(heavy\)/,"").replace(/a$/,""),rt="a"+cs;
+    c.push({t:"q",a:id(),say:rt,prompt:`<div class="big" style="font-size:72px">${d}</div><p>How do we read it?</p>`,opts:shuffle([rt,"i"+cs,"u"+cs,cs+"a"]).map(z=>[z,z]),ans:rt});return}}
    chs.forEach((ch,k)=>{if(BASE.includes(ch)&&MKS.includes(chs[k+1]))sl.push(k)});
    if(!sl.length)return;
    const k=sl[Math.floor(Math.random()*sl.length)],ch=chs[k],m=chs[k+1],sy=ch+m,sd=snd(ch,m);
