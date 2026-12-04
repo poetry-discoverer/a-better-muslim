@@ -39,6 +39,7 @@ const UL=S.track==="mh"?[1,2,3,4,5,6,7,8,9]:S.track==="fr"?[1,2,3,4,5,6,7,8,9,10
  [su].forEach(u=>{const ls=TL.filter(l=>l.unit===u);if(!ls.length)return;h+=`<div class="unit"><h2>${nb?TU[u].title.replace(/^Unit \d+ · /,""):TU[u].emoji+" "+TU[u].title.replace(/^Unit \d+ · /,"")}${nb?` <button class="sec gbtn" data-u="${u}">👩‍🏫 Guide</button>`:""}</h2><div class="path">`;
  ls.forEach((l,li)=>{const st=S.stars[l.id]||0;const cls=(st?"done":"")+(st===3?" gold":"")+(l.id===nextId?" current":"");const p=PG(l);h+=`<div class="node ${cls}" data-id="${l.id}"><span class="nbadge">${li+1}</span><span class="ntitle">${l.title}${p&&!/p\.\s*\d+/.test(l.title)?` <small class="pg">p. ${p}</small>`:""}<small class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</small></span></div>`});{const uk=S.track+u,all=ls.every(l=>S.stars[l.id]),bs=(S.ut||{})[uk];h+=`<div class="node ut${all?"":" locked"}${bs>=80?" gold":""}" data-ut="${u}"><span class="nbadge">🏁</span><span class="ntitle">Unit test<small class="stars">${bs!=null?"🏆 best "+bs+"%":all?"10 questions, 8 to pass":"Finish every lesson in this unit first"}</small></span></div>`}h+="</div></div>"});
  app.innerHTML=h;$("#rs")&&($("#rs").onclick=()=>start(S.res.id,S.res.i));app.querySelectorAll(".node[data-id]").forEach(n=>n.onclick=()=>start(n.dataset.id));app.querySelectorAll(".node[data-ut]").forEach(n=>n.onclick=()=>{if(!n.classList.contains("locked"))unitTest(+n.dataset.ut)});const pmb=$("#pm");if(pmb)pmb.onclick=()=>review("mistakes");const d5=$("#d5");if(d5)d5.onclick=()=>review("daily");app.querySelectorAll(".gbtn").forEach(b=>b.onclick=()=>guide(+b.dataset.u));app.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.track=b.dataset.t;save();home()});app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{S.sec[S.track]=+b.dataset.sec;save();home();window.scrollTo(0,0)});const ac=app.querySelector(".chip.on");if(ac&&ac.scrollIntoView)ac.scrollIntoView({block:"nearest",inline:"center"})}
+const SURAH_EN={"آل عمران": "Aal Imran", "إبراهيم": "Ibrahim", "الأحزاب": "Al-Ahzab", "الأحقاف": "Al-Ahqaf", "الأعراف": "Al-A'raf", "الأعلى": "Al-A'la", "الأنبياء": "Al-Anbiya", "الأنعام": "Al-An'am", "الأنفال": "Al-Anfal", "الإخلاص": "Al-Ikhlas", "الإسراء": "Al-Isra", "الإنسان": "Al-Insan", "الانشقاق": "Al-Inshiqaq", "الانفطار": "Al-Infitar", "البروج": "Al-Buruj", "البقرة": "Al-Baqarah", "البلد": "Al-Balad", "البينة": "Al-Bayyinah", "التحريم": "At-Tahrim", "التغابن": "At-Taghabun", "التكوير": "At-Takwir", "التوبة": "At-Tawbah", "التين": "At-Tin", "الجاثية": "Al-Jathiyah", "الجمعة": "Al-Jumu'ah", "الجن": "Al-Jinn", "الحاقة": "Al-Haqqah", "الحج": "Al-Hajj", "الحجر": "Al-Hijr", "الحجرات": "Al-Hujurat", "الحديد": "Al-Hadid", "الحشر": "Al-Hashr", "الدخان": "Ad-Dukhan", "الذاريات": "Adh-Dhariyat", "الرحمن": "Ar-Rahman", "الرعد": "Ar-Ra'd", "الروم": "Ar-Rum", "الزخرف": "Az-Zukhruf", "الزلزلة": "Az-Zalzalah", "الزمر": "Az-Zumar", "الشرح": "Ash-Sharh", "الشعراء": "Ash-Shu'ara", "الشمس": "Ash-Shams", "الشورى": "Ash-Shura", "الصافات": "As-Saffat", "الصف": "As-Saff", "الضحى": "Ad-Duha", "الطارق": "At-Tariq", "الطلاق": "At-Talaq", "الطور": "At-Tur", "العاديات": "Al-Adiyat", "العلق": "Al-Alaq", "العنكبوت": "Al-Ankabut", "الغاشية": "Al-Ghashiyah", "الفاتحة": "Al-Fatihah", "الفتح": "Al-Fath", "الفجر": "Al-Fajr", "الفرقان": "Al-Furqan", "الفلق": "Al-Falaq", "الفيل": "Al-Fil", "القارعة": "Al-Qari'ah", "القصص": "Al-Qasas", "القلم": "Al-Qalam", "القمر": "Al-Qamar", "القيامة": "Al-Qiyamah", "الكافرون": "Al-Kafirun", "الكهف": "Al-Kahf", "الكوثر": "Al-Kawthar", "الليل": "Al-Layl", "المؤمنون": "Al-Mu'minun", "المائدة": "Al-Ma'idah", "الماعون": "Al-Ma'un", "المجادلة": "Al-Mujadilah", "المدثر": "Al-Muddaththir", "المرسلات": "Al-Mursalat", "المزمل": "Al-Muzzammil", "المسد": "Al-Masad", "المطففين": "Al-Mutaffifin", "المعارج": "Al-Ma'arij", "الملك": "Al-Mulk", "الممتحنة": "Al-Mumtahanah", "المنافقون": "Al-Munafiqun", "النازعات": "An-Nazi'at", "الناس": "An-Nas", "النبأ": "An-Naba", "النجم": "An-Najm", "النحل": "An-Nahl", "النساء": "An-Nisa", "النصر": "An-Nasr", "النمل": "An-Naml", "النور": "An-Nur", "الهمزة": "Al-Humazah", "الواقعة": "Al-Waqi'ah", "سبأ": "Saba", "ص": "Sad", "طه": "Ta-Ha", "عبس": "Abasa", "غافر": "Ghafir", "فاطر": "Fatir", "فصلت": "Fussilat", "ق": "Qaf", "قريش": "Quraysh", "لقمان": "Luqman", "محمد": "Muhammad", "مريم": "Maryam", "نوح": "Nuh", "هود": "Hud", "يس": "Ya-Sin", "يوسف": "Yusuf", "يونس": "Yunus"};
 function cards(l){const c=[];let n=0;const id=()=>l.id+"-c"+String(++n).padStart(2,"0");
  if(l.type==="letters"){l.letters.forEach(ch=>{const x=L[ch];c.push({t:"learn",a:id(),say:AR_NAME[ch]+".",html:`<div class="big">${ch}</div><h3>${AR_NAME[ch]}</h3><p>${x[1]}</p>${TIPS[ch]?`<div class="tip">💡 ${TIPS[ch]}</div>`:""}`});c.push({t:"trace",a:"instr-trace",glyph:ch})});quiz(c,l)}
  else if(l.type==="bookfatha"){l.letters.forEach(ch=>{const w=BOOKWORD[ch],plain=w[0].replace(/[\u064B-\u0652\u0651\u06E1]/g,"");c.push({t:"learn",a:id(),say:FG(ch)+"... "+w[0]+"... "+w[1]+".",say2:FG(ch),html:`<div class="big" style="font-size:72px">${FG(ch)}</div><h3>${FATHA_SOUND[ch]}</h3><div class="emoji">${w[2]}</div><div class="word">${plain}</div><p>${w[1]}</p><p class="word" style="font-size:36px">${FORMS(ch).join("  ")}</p>`});c.push({t:"trace",a:"instr-trace",glyph:FG(ch)})});l.letters.forEach(ch=>fq(c,ch));l.letters.forEach(ch=>fq(c,ch,true))}
@@ -84,34 +85,24 @@ else if(l.type==="drill"){const pool=DRILLS[l.pg];const wfs=x=>[...x].length>24?
   const all=ws.map(dsp);
   ws.forEach((x,ix)=>{
    const d=dsp(x);
-   const ref=x.s?`<p class="tip">${x.s}${x.a?" · آية "+x.a:""}</p>`:(l.note?`<p class="tip">${l.note}</p>`:"");
+   const ref=x.s?`<p class="tip">Surah ${SURAH_EN[x.s]||""}${x.a?" · ayah "+x.a:""}</p>`:(l.note?`<p class="tip">${l.note}</p>`:"");
    c.push({t:"learn",a:id(),say:d,html:`${ref}<div class="word wc c${(ix%4)+1}" style="font-size:${wf(x)}px">${d}</div>${l.split?spl(x):""}`})});
-  const base2=d=>d.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/ /g,"");
   const BASE=["ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
-  const SYL={"\u064E":[c=>c+"\u064E",c=>FATHA_SOUND[c]],"\u0650":[c=>c+"\u0650",c=>KSOUND(c)],"\u064F":[c=>c+"\u064F",c=>DSOUND(c)]};
-  const wordsOf=d=>d.split(" ");
+  const MKS=["\u064E","\u0650","\u064F","\u064B","\u064D","\u064C"];
+  const snd=(ch,m)=>m==="\u064E"?FATHA_SOUND[ch]:m==="\u0650"?KSOUND(ch):m==="\u064F"?DSOUND(ch):FATHA_SOUND[ch].replace(/a( \(heavy\))?$/,m==="\u064B"?"an":m==="\u064D"?"in":"un");
   ws.forEach((x,ix)=>{
-   const d=dsp(x),multi=d.includes(" ");
-   const ch0=[...d][0],mk0=[...d][1];
-   if(multi){
-    const first=wordsOf(d)[0];
-    const others=[...new Set(all.filter(z=>z!==d).map(z=>wordsOf(z)[0]).filter(z=>z!==first))];
-    if(others.length>=3){
-     c.push({t:"q",a:id(),say:first,prompt:`<p>Which word does this phrase start with?</p><div class="word" style="font-size:${Math.min(40,wf(x))}px">${d}</div>`,opts:pick(first,others).map(o=>[o,o]),ans:first});return}
-   }
-   if(BASE.includes(ch0)&&SYL[mk0]&&ix%2===0){
-    const snd=SYL[mk0][1](ch0),mkf=SYL[mk0][0];
-    const pool=BASE.filter(z=>z!==ch0&&SYL[mk0][1](z)!==snd);
-    const o=shuffle([ch0,...shuffle(pool).slice(0,3)]);
-    c.push({t:"q",a:id(),say:snd,prompt:`<div class="word" style="font-size:${Math.min(46,wf(x))}px">${d}</div><p>This word starts with the sound <b>${snd}</b>. Which is its first letter with the mark?</p>`,opts:o.map(z=>[mkf(z),z]),ans:ch0});return}
-   if(BASE.includes(ch0)){
-    const o=shuffle([ch0,...shuffle(BASE.filter(z=>z!==ch0)).slice(0,3)]);
-    c.push({t:"q",a:id(),say:d,prompt:`<div class="word" style="font-size:${Math.min(46,wf(x))}px">${d}</div><p>Which letter does this ${multi?"phrase":"word"} start with?</p>`,opts:o.map(z=>[z,z]),ans:ch0});return}
-   const last=[...base2(d)].pop();
-   const BL=["ا","ء","أ","إ"];
-   const o2=shuffle([last,...shuffle(BASE.filter(z=>z!==last)).slice(0,3)]);
-   c.push({t:"q",a:id(),say:d,prompt:`<div class="word" style="font-size:${Math.min(46,wf(x))}px">${d}</div><p>Which letter does this ${multi?"phrase":"word"} end with?</p>`,opts:o2.map(z=>[z,z]),ans:last});
-  })}
+   const d=dsp(x),chs=[...d];const sl=[];
+   chs.forEach((ch,k)=>{if(BASE.includes(ch)&&MKS.includes(chs[k+1]))sl.push(k)});
+   if(!sl.length)return;
+   const k=sl[Math.floor(Math.random()*sl.length)],ch=chs[k],m=chs[k+1],sy=ch+m,sd=snd(ch,m);
+   const pool=BASE.filter(z=>z!==ch&&snd(z,m)!==sd);
+   if(ix%2===0){
+    const o=shuffle([ch,...shuffle(pool).slice(0,3)]);
+    c.push({t:"q",a:id(),say:sd,prompt:`<div class="big" style="font-size:72px">${sy}</div><p>How do we read it?</p>`,opts:o.map(z=>[snd(z,m),z]),ans:ch})
+   }else{
+    const o=shuffle([ch,...shuffle(pool).slice(0,3)]);
+    c.push({t:"q",a:id(),say:sd,prompt:`<p>Which one says <b>${sd}</b>?</p>`,opts:o.map(z=>[z+m,z]),ans:ch})
+   }})}
  else if(l.type==="frtan"){
   const mk=ch=>ch+l.mark;
   const snd=ch=>FATHA_SOUND[ch].replace(/a( \(heavy\))?$/,l.sound);
