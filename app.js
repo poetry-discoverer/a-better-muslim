@@ -69,7 +69,7 @@ else if(l.type==="drill"){const pool=DRILLS[l.pg];const wfs=x=>[...x].length>24?
  else if(l.type==="mpair"){l.items.forEach((it,ix)=>{const long=it[it.length-1];c.push({t:"learn",a:"mp-"+ix,say:it.join("... "),html:`<div class="big wc c${(ix%4)+1}" style="font-size:56px">${it.join(" &nbsp; ")}</div><h3>Short → long</h3><p>${l.note}</p>`})});l.items.forEach((it,ix)=>{const long=it[it.length-1];c.push({t:"q",a:"mpq-"+ix,say:long,prompt:`<div class="big" style="font-size:64px">${it[0]}</div><p>Which one is the long vowel form?</p>`,opts:pick(long,l.items.map(x=>x[x.length-1])).map(o=>[o,o]),ans:long})})}
  else if(l.type==="minpairs"){l.pairs.forEach((pr,ix)=>{c.push({t:"learn",a:"mn-"+ix,say:pr.join("... "),html:`<div class="word wc c${(ix%4)+1}" style="font-size:52px">${pr.join(" · ")}</div><h3>Short word → long word</h3><p>Hear how the long vowel changes the word.</p>`})});l.pairs.forEach((pr,ix)=>{const rev=ix%2===1;const show=rev?pr[pr.length-1]:pr[0];const pool0=l.pairs.map(p=>rev?p[0]:p[p.length-1]);const pool=[...new Set(pool0)].length>=4?pool0:pool0.concat([...new Set(MLESSONS.filter(x=>x.type==="minpairs"&&x.id!==l.id).flatMap(x=>x.pairs.map(p=>rev?p[0]:p[p.length-1])))].filter(x=>!pool0.includes(x)).sort(()=>Math.random()-.5).slice(0,6));const ans=rev?pr[0]:pr[pr.length-1];c.push({t:"q",a:"mnq-"+ix,say:show,prompt:`<div class="word" style="font-size:52px">${show}</div><p>${rev?"Which short word does it come from?":"Which word has the long vowel?"}</p>`,opts:pick(ans,pool).map(o=>[o,o]),ans:ans})})}
  else if(l.type==="reading"){const AR=/[ء-يًٰ-ۡ]/;const cl=s=>{const a=[...s];let i=0,j=a.length;while(i<j&&!AR.test(a[i]))i++;while(j>i&&!AR.test(a[j-1]))j--;return a.slice(i,j).join("")};const bare=s=>s.replace(/[ً-ٰۡـ]/g,"");const RP=[...new Set((typeof MLESSONS!=="undefined"?MLESSONS:[]).filter(x=>x.type==="reading").flatMap(x=>x.words).flatMap(x=>x.split(" ")).map(cl).filter(x=>[...bare(x)].length>2))];const PRE=["وَ","فَ","بِ","لِ","كَ","إِلَى","عَلَى","مِنۡ","عَنۡ"];const sg=w=>{const b=bare(w);const L=[...b];return{f:L[0],l:L[L.length-1],l2:L.slice(-2).join(""),al:b.startsWith("ال"),pre:PRE.some(p=>b.startsWith(bare(p))),n:L.length}};const sc=(a,b)=>{let s=Math.random();if(a.f===b.f)s+=3;if(a.l===b.l)s+=2;if(a.l2===b.l2)s+=2;if(a.al===b.al)s+=1;if(a.pre===b.pre)s+=1;if(Math.abs(a.n-b.n)<=1)s+=1;return s};l.words.forEach((w,ix)=>{c.push({t:"learn",a:"rd"+ix,say:w,html:`<div class="word wc c${(ix%4)+1}" style="font-size:26px;line-height:2.2;text-align:right">${w}</div>`})});l.words.forEach((w,ix)=>{const toks=w.split(" ").map(t=>({raw:t,c:cl(t)})).filter(x=>[...bare(x.c)].length>2);if(toks.length<2)return;const tk=toks[Math.floor(Math.random()*toks.length)];const m=sg(tk.c);const shown=w.replace(tk.raw,tk.raw.replace(tk.c,"⸻"));const ds=RP.filter(x=>x!==tk.c).map(x=>[sc(m,sg(x)),x]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);c.push({t:"q",a:"rdq"+ix,say:w,prompt:`<p>Which word is missing?</p><div class="word" style="font-size:26px;line-height:2;text-align:right">${shown}</div>`,opts:pick(tk.c,ds).map(o=>[o,o]),ans:tk.c})})}
- else if(l.type==="sukoon-intro"){c.push({t:"learn",a:id(),say:"بۡ... b. The sukoon means: no vowel.",html:`<div class="big">بۡ</div><h3>Sukoon = no vowel</h3><p>The small circle above a letter is a <b>sukoon</b>. The letter stops, with no vowel after it: ب + sukoon = <b>b</b>. It is the opposite of a haraka.</p>`});c.push({t:"learn",a:id(),say:"أَبۡ... ab.",html:`<div class="big">أَبۡ</div><h3>ab</h3><p>Read the voweled letter, then stop on the sakin one.</p>`});c.push({t:"learn",a:id(),say:"تَ تِ تُوۡ ... أَتۡ.",html:`<div class="big" style="font-size:56px">تَ تِ تُوۡ</div><h3>ta · ti · too → at</h3><p>Spell the letter, then read the word it ends.</p>`});c.push({t:"q",a:"sk-q1",say:"بۡ",prompt:`<p>Which letter has <b>no vowel</b> (a sukoon)?</p>`,opts:shuffle(["بۡ","بَ","بِ","بُ"]).map(o=>[o,o]),ans:"بۡ"});c.push({t:"q",a:"sk-q2",say:"أَبۡ",prompt:`<p>Which one ends on a sakin letter?</p>`,opts:shuffle(["أَبۡ","أَبَ","أَبِ","أَبُ"]).map(o=>[o,o]),ans:"أَبۡ"})}
+ else if(l.type==="sukoon-intro"){c.push({t:"learn",a:id(),say:"بۡ... b. The sukoon means: no vowel.",html:`<div class="big">بۡ</div><h3>Sukoon = no vowel</h3><p>The small circle above a letter is a <b>sukoon</b>. The letter stops, with no vowel after it: ب + sukoon = <b>b</b>. It is the opposite of a haraka.</p>`});c.push({t:"learn",a:id(),say:"أَبۡ... ab.",html:`<div class="big">أَبۡ</div><h3>ab</h3><p>Read the voweled letter, then stop on the sakin one.</p>`});c.push({t:"learn",a:id(),say:"تَ تِ تُوۡ ... أَتۡ.",html:`<div class="big" style="font-size:56px">تَ تِ تُوۡ</div><h3>ta · ti · too → at</h3><p>Spell the letter, then read the word it ends.</p>`});c.push({t:"q",a:"sk-q1",say:"بۡ",prompt:`<p>Which letter has <b>no vowel</b> (a sukoon)?</p>`,opts:shuffle(["بۡ","بَ","بِ","بُ"]).map(o=>[o,o]),ans:"بۡ"});c.push({t:"q",a:"sk-q2",say:"أَبۡ",prompt:`<p>Which one ends with no vowel (a sukoon)?</p>`,opts:shuffle(["أَبۡ","أَبَ","أَبِ","أَبُ"]).map(o=>[o,o]),ans:"أَبۡ"})}
  else if(l.type==="wasl"){l.items.forEach((it,ix)=>{c.push({t:"learn",a:"ws-"+ix,say:it[2],html:`<p class="tip">Hamzat al-wasl + lam qamariyya: spell <b>أَلۡ</b> …, then read the joined word.</p><div class="big" style="font-size:50px"><span style="color:#c0392b">${it[0]}</span> + <span style="color:#2471a3">${it[1]}</span></div><div class="word wc c${(ix%4)+1}" style="font-size:56px">${it[2]}</div>`})});l.items.forEach((it,ix)=>{c.push({t:"q",a:"wsq-"+ix,say:it[2],prompt:`<p>Which word do the two parts make?</p><div class="big" style="font-size:44px"><span style="color:#c0392b">${it[0]}</span> + <span style="color:#2471a3">${it[1]}</span></div>`,opts:pick(it[2],l.items.map(x=>x[2])).map(o=>[o,o]),ans:it[2]})})}
 
  else if(l.type==="frwords"){
@@ -86,30 +86,32 @@ else if(l.type==="drill"){const pool=DRILLS[l.pg];const wfs=x=>[...x].length>24?
    const d=dsp(x);
    const ref=x.s?`<p class="tip">${x.s}${x.a?" · آية "+x.a:""}</p>`:(l.note?`<p class="tip">${l.note}</p>`:"");
    c.push({t:"learn",a:id(),say:d,html:`${ref}<div class="word wc c${(ix%4)+1}" style="font-size:${wf(x)}px">${d}</div>${l.split?spl(x):""}`})});
-  const LET=/[\u0621-\u064A\u0671]/,MK=["\u064E","\u0650","\u064F","\u06E1"];
-  const lsp=d=>d.replace(/(.[\u064B-\u0652\u0651\u0670\u06E1]*)/gu,"$1|").split("|").filter(z=>z.trim()).join(" \u00b7 ");
-  const base=d=>d.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"");
-  const nl=d=>[...base(d).replace(/ /g,"")].length;
+  const base2=d=>d.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,"").replace(/ /g,"");
+  const BASE=["ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
+  const SYL={"\u064E":[c=>c+"\u064E",c=>FATHA_SOUND[c]],"\u0650":[c=>c+"\u0650",c=>KSOUND(c)],"\u064F":[c=>c+"\u064F",c=>DSOUND(c)]};
+  const wordsOf=d=>d.split(" ");
   ws.forEach((x,ix)=>{
    const d=dsp(x),multi=d.includes(" ");
-   const sp=[];const chs=[...d];let pos=0;chs.forEach((ch,k)=>{if(LET.test(ch)&&MK.includes(chs[k+1])&&!(chs[k+1]==="\u064E"&&chs[k+2]&&/[\u064B-\u0652]/.test(chs[k+2])))sp.push(k)});
-   const kind=ix%3;
-   if(sp.length&&kind!==2){
-    const k=sp[Math.floor(Math.random()*sp.length)],h=chs[k+1];
-    const bs=chs.slice(0,k+1).join(""),rs=chs.slice(k+2).join("");
-    const opts=shuffle(MK).map(m=>[bs+m+rs,m]);
-    c.push({t:"q",a:id(),say:d,prompt:`<p>Read it: which mark belongs on <b>${chs[k]}</b>?</p><div class="word" style="font-size:${Math.min(46,wf(x))}px">${bs}\u25CC${rs}</div>`,opts:opts.map(o=>[o[0],o[1]]),ans:h});
-   }else if(!multi&&kind===1){
-    const pool2=[...new Set(all.filter(z=>!z.includes(" ")&&z!==d))];
-    const o=pick(d,pool2);
-    c.push({t:"q",a:id(),say:d,prompt:`<p>Which word do these letters make?</p><p class="word" style="font-size:38px">${lsp(d)}</p>`,opts:o.map(z=>[z,z]),ans:d});
-   }else{
-    const odd=/[\u0670\u06D6-\u06E0\u06E2-\u06ED]/.test(d);
-    if(!multi&&odd){const pool3=[...new Set(all.filter(z=>!z.includes(" ")&&z!==d))];c.push({t:"q",a:id(),say:d,prompt:`<p>Which word do these letters make?</p><p class="word" style="font-size:38px">${lsp(d)}</p>`,opts:pick(d,pool3).map(z=>[z,z]),ans:d});return}
-    const n=multi?d.split(" ").length:nl(d),cand=[...new Set([n,n+1,n+2,Math.max(2,n-1)])].filter(v=>v>=1).slice(0,4);
-    while(cand.length<4)cand.push(cand[cand.length-1]+1);
-    c.push({t:"q",a:id(),say:d,prompt:`<p>How many ${multi?"words are in this phrase":"letters are in this word"}?</p><div class="word" style="font-size:${Math.min(46,wf(x))}px">${d}</div>`,opts:shuffle(cand).map(v=>[String(v),String(v)]),ans:String(n)});
-   }})}
+   const ch0=[...d][0],mk0=[...d][1];
+   if(multi){
+    const first=wordsOf(d)[0];
+    const others=[...new Set(all.filter(z=>z!==d).map(z=>wordsOf(z)[0]).filter(z=>z!==first))];
+    if(others.length>=3){
+     c.push({t:"q",a:id(),say:first,prompt:`<p>Which word does this phrase start with?</p><div class="word" style="font-size:${Math.min(40,wf(x))}px">${d}</div>`,opts:pick(first,others).map(o=>[o,o]),ans:first});return}
+   }
+   if(BASE.includes(ch0)&&SYL[mk0]&&ix%2===0){
+    const snd=SYL[mk0][1](ch0),mkf=SYL[mk0][0];
+    const pool=BASE.filter(z=>z!==ch0&&SYL[mk0][1](z)!==snd);
+    const o=shuffle([ch0,...shuffle(pool).slice(0,3)]);
+    c.push({t:"q",a:id(),say:snd,prompt:`<div class="word" style="font-size:${Math.min(46,wf(x))}px">${d}</div><p>This word starts with the sound <b>${snd}</b>. Which is its first letter with the mark?</p>`,opts:o.map(z=>[mkf(z),z]),ans:ch0});return}
+   if(BASE.includes(ch0)){
+    const o=shuffle([ch0,...shuffle(BASE.filter(z=>z!==ch0)).slice(0,3)]);
+    c.push({t:"q",a:id(),say:d,prompt:`<div class="word" style="font-size:${Math.min(46,wf(x))}px">${d}</div><p>Which letter does this ${multi?"phrase":"word"} start with?</p>`,opts:o.map(z=>[z,z]),ans:ch0});return}
+   const last=[...base2(d)].pop();
+   const BL=["ا","ء","أ","إ"];
+   const o2=shuffle([last,...shuffle(BASE.filter(z=>z!==last)).slice(0,3)]);
+   c.push({t:"q",a:id(),say:d,prompt:`<div class="word" style="font-size:${Math.min(46,wf(x))}px">${d}</div><p>Which letter does this ${multi?"phrase":"word"} end with?</p>`,opts:o2.map(z=>[z,z]),ans:last});
+  })}
  else if(l.type==="frtan"){
   const mk=ch=>ch+l.mark;
   const snd=ch=>FATHA_SOUND[ch].replace(/a( \(heavy\))?$/,l.sound);
