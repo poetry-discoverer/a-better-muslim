@@ -51,7 +51,7 @@ function lookalikes(t,pool,n){var c=pool.filter(function(x){return x!==t});c.sor
 var LABEL=function(t){var cc=cps(t);if(cc.length===1&&typeof L!=="undefined"&&L[t])return L[t][1];return null};
 var fs=function(t){var n=cps(t).length;return n<=2?"3.4rem":n<=4?"2.7rem":n<=7?"2.1rem":"1.6rem"};
 var big=function(t){return '<span class="gm-ar" style="font-size:'+fs(t)+';line-height:1.25">'+t+'</span>'};
-function splitForm(t){var m=t.replace(/(.[\u064B-\u0652\u0651\u0670]*)/gu,"$1|").split("|").filter(function(x){return x.trim()});return m.length>1?m.join(" · "):null}
+function splitForm(t){var m=t.replace(/(.[\u064B-\u0652\u0651\u0670\u06E1]*)/gu,"$1|").split("|").filter(function(x){return x.trim()});return m.length>1?m.join(" · "):null}
 
 /* ---------- shell ---------- */
 function shell(title,sub,back){clear();var a=A();
