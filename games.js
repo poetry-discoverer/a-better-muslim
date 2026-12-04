@@ -72,11 +72,18 @@ function choicesFor(d,t){var lb=LABEL(t);
  if(lb){var names=[];d.pool.forEach(function(p){var n=LABEL(p);if(n&&n!==lb&&names.indexOf(n)<0)names.push(n)});
   if(names.length<3&&typeof LETTERS!=="undefined")LETTERS.forEach(function(z){if(z[1]!==lb&&names.indexOf(z[1])<0)names.push(z[1])});
   return {q:"Which letter is this?",right:lb,ch:sh([lb].concat(sh(names).slice(0,3))).map(function(n){return{v:n,h:n}})}}
- var qs=[];var lq=longQ(d,t);if(lq)qs.push(lq);if(!qs.length)return null;return qs[(qn++)%qs.length]}
+ var qs=[];var lq=longQ(d,t);if(lq)qs.push(lq);var tq=letterQ(d,t);if(tq)qs.push(tq);if(!qs.length)return null;return qs[(qn++)%qs.length]}
 var qn=0;
-function hasQ(d,t){return !!(LABEL(t)||longQ(d,t))}
+var LMK=/[\u064E\u064F\u0650\u064B\u064C\u064D]/;
+function letterOK(ch){return typeof L!=="undefined"&&L[ch]&&"\u0627\u0621\u0649\u0629".indexOf(ch)<0}
+function letterPick(t){var cs=cps(String(t)),c=[];for(var i=0;i<cs.length;i++){var ch=cs[i];if(!letterOK(ch))continue;var j=i+1,sh2="";if(cs[j]==="\u0651"){sh2="\u0651";j++}if(cs[j]&&LMK.test(cs[j]))c.push({ch:ch,mk:cs[j],pair:ch+sh2+cs[j]})}return c.length?c[Math.floor(Math.random()*c.length)]:null}
+function otherLetters(ch,n){var o=LETTERS.map(function(z){return z[0]}).filter(function(z){return z!==ch&&letterOK(z)});return sh(o).slice(0,n)}
+function letterQ(d,t){var p=letterPick(t);if(!p)return null;var nm=L[p.ch][1],names=otherLetters(p.ch,3).map(function(z){return L[z][1]}).filter(function(n){return n!==nm});names=names.slice(0,3);
+ return {q:'Which letter is this?<br>'+big(p.pair),right:nm,ch:sh([nm].concat(names)).map(function(n){return{v:n,h:n}})}}
+
+function hasQ(d,t){return !!(LABEL(t)||longQ(d,t)||letterPick(t))}
 function hasMaddW(w){var cs=cps(String(w));for(var i=0;i<cs.length-1;i++){if((cs[i]==="\u064E"&&cs[i+1]==="\u0627")||(cs[i]==="\u064F"&&cs[i+1]==="\u0648")||(cs[i]==="\u0650"&&cs[i+1]==="\u064A"))return true}return false}
-function balloonOK(d,t){return !!LABEL(t)||(hasMaddW(t)&&d.pool.filter(function(p){return !LABEL(p)&&!hasMaddW(p)}).length>=3)}
+function balloonOK(d,t){return !!LABEL(t)||letterPick(t)||(hasMaddW(t)&&d.pool.filter(function(p){return !LABEL(p)&&!hasMaddW(p)}).length>=3)}
 function playable(d,kind){return d.items.filter(function(t){return kind==="balloons"?balloonOK(d,t):hasQ(d,t)})}
 var BAREL=/[\u0640\u064B-\u0652\u0651\u0670\u06E1]/g;
 var ALF=function(c){return /[\u0623\u0625\u0622\u0671]/.test(c)?"\u0627":c};
@@ -134,7 +141,7 @@ function boxes(id){var d=lessonData(id);var total=8;var x=shell("\uD83C\uDF81 Pi
  qs.forEach(function(q,i){var b=document.createElement("button");b.className="gm-box";b.textContent="\uD83C\uDF81";b.setAttribute("aria-label","Box "+(i+1));b.onclick=function(){ask(q,b)};g.appendChild(b)});
  function ask(t,b){var z=document.getElementById("gmqz");b.disabled=true;
   z.innerHTML='<div class="gm-modal"><div class="card"><p class="gm-q">Look at this word</p><div class="gm-show" id="gmshow">'+big(t)+'</div><div class="gm-opts" id="gmo"></div></div></div>';inkc(z.querySelectorAll(".gm-ar"));
-  later(function(){if(!document.body.contains(z))return;var qq=z.querySelector(".gm-q");if(!qq)return;var c=choicesFor(d,t);qq.textContent=c.q;
+  later(function(){if(!document.body.contains(z))return;var qq=z.querySelector(".gm-q");if(!qq)return;var c=choicesFor(d,t);qq.innerHTML=c.q;inkc(z.querySelectorAll(".gm-q .gm-ar"));
    var o=document.getElementById("gmo");if(isLong(c.ch))o.classList.add("one");
    opts(o,c.ch,c.right,function(r){if(r){pts++;score(pts)}b.textContent=r?"\u2705":"\u274C";b.classList.add(r?"gm-ok":"gm-bad");opened++;later(function(){z.innerHTML="";if(opened>=total)finish(pts,total,function(){boxes(id)},id)},r?700:900)})},RMo()?400:1600)}
  score(0)}
@@ -166,10 +173,14 @@ function balloons(id){var d=lessonData(id);var pts=0,lives=3,round=0,R=8,alive=t
   var BARE2=/[\u0640\u064B-\u0652\u0651\u0670\u06E1]/g;
   var hasMadd=function(w){var cs=cps(String(w));for(var i=0;i<cs.length-1;i++){if((cs[i]==="\u064E"&&cs[i+1]==="\u0627")||(cs[i]==="\u064F"&&cs[i+1]==="\u0648")||(cs[i]==="\u0650"&&cs[i+1]==="\u064A"))return true}return false};
   var letters=function(w){return cps(String(w).replace(BARE2,"")).length};
-  var mode=wordMode?1:0;
-  var shown=wordMode?sh([t].concat(sh(d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)})).slice(0,3))):sh([t].concat(lookalikes(t,d.pool.filter(function(p){return LABEL(p)}),4)));
-  var matchFn=function(s){return s===t};
-  var lb=LABEL(t);document.getElementById("gmq").innerHTML=(lb?'Pop the letter <b>'+lb+'</b>':'Pop the word with the long letter')+' ';document.getElementById("gml").dataset.r=round+"/"+R;lifeUI();inkc(document.querySelectorAll("#gmq .gm-ar"));
+  var maddOK=wordMode&&hasMadd(t)&&d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)}).length>=3;
+  var lp=(wordMode&&!maddOK)?letterPick(t):null;var tgt=t;
+  var shown,lbl;
+  if(lp){tgt=lp.pair;lbl=L[lp.ch][1];shown=sh([lp.pair].concat(otherLetters(lp.ch,3).map(function(z){return z+lp.mk})))}
+  else if(wordMode){shown=sh([t].concat(sh(d.pool.filter(function(p){return !LABEL(p)&&!hasMadd(p)})).slice(0,3)))}
+  else{shown=sh([t].concat(lookalikes(t,d.pool.filter(function(p){return LABEL(p)}),4)))}
+  var matchFn=function(s){return s===tgt};
+  var lb=LABEL(t);document.getElementById("gmq").innerHTML=(lp?'Pop the letter <b>'+lbl+'</b>':lb?'Pop the letter <b>'+lb+'</b>':'Pop the word with the long letter')+' ';document.getElementById("gml").dataset.r=round+"/"+R;lifeUI();inkc(document.querySelectorAll("#gmq .gm-ar"));
   var bl=[],H=sky.clientHeight||380,dur=Math.max(7000,11000-round*350),t0=performance.now(),settled=false;var W=sky.clientWidth||320;var wd=function(s){var n=cps(s).length;return Math.min(Math.floor(W*0.42),Math.max(68,n*17+34))};
   shown.forEach(function(s,i){var b=document.createElement("button");b.className="gm-balloon";b.style.background=cols[i%cols.length];var w=wd(s);b.style.width=w+"px";var span=Math.max(0,W-w-8);b.style.left=(4+(shown.length>1?i*span/(shown.length-1):span/2))+"px";
    var n=cps(s).length;b.innerHTML='<span class="gm-ar" style="font-size:'+(n>5?"1.3rem":n>2?"1.6rem":"2.5rem")+'">'+s+'</span>';b.setAttribute("aria-label","Balloon "+(i+1));
