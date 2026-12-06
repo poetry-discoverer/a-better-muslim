@@ -170,3 +170,11 @@ a{color:var(--blue)}
 
 .gm-land .gm-ar{font-size:3.8rem!important;line-height:1.25!important}
 @media(max-width:360px){.lessonbar{flex-wrap:wrap;overflow-x:visible}.lessonbar button{flex:1 1 44%}}
+/* header fit: wordmark never forces the top bar wider than the screen */
+.hwrap{flex-wrap:nowrap}
+.logo{min-width:0}
+.ltitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hud{flex:0 0 auto}
+@media(max-width:520px){.ltitle{display:none}}
+/* tap targets: lesson-bar tabs at least 44px tall */
+.lessonbar button{min-height:44px}
