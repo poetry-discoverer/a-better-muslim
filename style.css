@@ -169,3 +169,4 @@ a{color:var(--blue)}
 .lmi small{color:#d9b649;font-weight:800}
 
 .gm-land .gm-ar{font-size:3.8rem!important;line-height:1.25!important}
+@media(max-width:360px){.lessonbar{flex-wrap:wrap;overflow-x:visible}.lessonbar button{flex:1 1 44%}}
