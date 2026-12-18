@@ -178,3 +178,7 @@ a{color:var(--blue)}
 @media(max-width:520px){.ltitle{display:none}}
 /* tap targets: lesson-bar tabs at least 44px tall */
 .lessonbar button{min-height:44px}
+
+/* revealed answer after three wrong tries */
+.opts button.reveal{box-shadow:0 0 0 3px #f0a500 inset,0 3px 0 rgba(240,165,0,.35)}
+.opts button.reveal::after{content:' ✓ answer';font-size:13px;font-weight:700;color:#a16207}
